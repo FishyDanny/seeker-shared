@@ -1,0 +1,138 @@
+{
+  "id": "resp_08c0430ee6ed3222006ad6991cfd0887d0930d1e83615e05c7",
+  "object": "response",
+  "created_at": 1792448797,
+  "status": "completed",
+  "access_programs": null,
+  "background": false,
+  "billing": {
+    "payer": "developer"
+  },
+  "completed_at": 1792448801,
+  "error": null,
+  "frequency_penalty": 0,
+  "incomplete_details": null,
+  "instructions": null,
+  "max_output_tokens": 6000,
+  "max_tool_calls": 2,
+  "model": "gpt-5.5-2026-04-23",
+  "moderation": null,
+  "output": [
+    {
+      "id": "ws_08c0430ee6ed3222006ad6991df60487d0bf5ae8432642903d",
+      "type": "web_search_call",
+      "status": "completed",
+      "action": {
+        "type": "search",
+        "queries": [
+          "RecordPoint Australian software company what does it do head office"
+        ],
+        "query": "RecordPoint Australian software company what does it do head office"
+      }
+    },
+    {
+      "id": "msg_08c0430ee6ed3222006ad69920b3d087d09e9f3a9acff538c9",
+      "type": "message",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "annotations": [
+            {
+              "type": "url_citation",
+              "end_index": 247,
+              "start_index": 172,
+              "title": "RecordPoint - Data & Records Management Software for Enterprise",
+              "url": "https://www.recordpoint.com/about-us?utm_source=openai"
+            },
+            {
+              "type": "url_citation",
+              "end_index": 438,
+              "start_index": 356,
+              "title": "RecordPoint | LinkedIn",
+              "url": "https://au.linkedin.com/company/recordpoint?utm_source=openai"
+            }
+          ],
+          "logprobs": [],
+          "text": "RecordPoint makes enterprise data and records-management software that helps organisations discover, govern and control data for compliance, efficiency and risk reduction. ([recordpoint.com](https://www.recordpoint.com/about-us?utm_source=openai)) Its listed headquarters is in Bellevue, Washington, with Australian offices including Sydney and Melbourne. ([au.linkedin.com](https://au.linkedin.com/company/recordpoint?utm_source=openai))"
+        }
+      ],
+      "phase": "final_answer",
+      "role": "assistant"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "current_turn",
+    "effort": "low",
+    "mode": "standard",
+    "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "store": true,
+  "temperature": 1,
+  "text": {
+    "format": {
+      "type": "text"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 1
+    }
+  },
+  "tools": [
+    {
+      "type": "web_search",
+      "return_token_budget": "default",
+      "search_content_types": [
+        "text"
+      ],
+      "search_context_size": "medium",
+      "user_location": {
+        "type": "approximate",
+        "city": null,
+        "country": "AU",
+        "region": null,
+        "timezone": null
+      }
+    }
+  ],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 10770,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0
+    },
+    "output_tokens": 116,
+    "output_tokens_details": {
+      "reasoning_tokens": 34
+    },
+    "total_tokens": 10886
+  },
+  "user": null,
+  "metadata": {}
+}

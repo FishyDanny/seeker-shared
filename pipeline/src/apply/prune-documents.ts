@@ -1,0 +1,152 @@
+// Clear the resumes Seeker has uploaded to SEEK, so the ten-document cap does
+// not throttle the next day's applications.
+//
+// ## Why this exists
+//
+// SEEK holds at most ten saved documents. Every tailored application uploads one,
+// so an account that applies daily fills up within a fortnight and then every
+// further application silently fails to attach its own resume. `seek-driver.ts`
+// already deletes one document to make room when it can, but it may only delete
+// what the submission ledger proves this pipeline generated *and already sent* —
+// and that ledger is mostly imported rows carrying no filename, so in practice it
+// could free almost nothing.
+//
+// ## What may be deleted, and the evidence for it
+//
+// **Only a document whose exact filename is one this pipeline rendered**, i.e. a
+// file that exists in `sync/<slug>/resumes/`. That is stronger evidence of
+// ownership than the ledger rule it supplements: the ledger says "we sent
+// something with this name", while this says "this exact file is sitting in our
+// output directory because we generated it".
+//
+// Anything else is left alone, and the two cases that matter are:
+//
+// - **A document the operator uploaded by hand.** Danny's own
+//   `Sam-Example-Software-Developer-Resume.pdf` is his general resume and SEEK's
+//   default. It is not in `resumes/`, so nothing here can touch it. The note in
+//   `seek-document-cap-deletion` is explicit that he authorised deleting old
+//   generated resumes to make room, not deleting anything hand-uploaded, and that
+//   distinction is the whole safety argument for running this unattended.
+// - **`Don't include a resumé`**, which is a choice rather than a document and
+//   has no menu behind it.
+//
+// Deleting a document does not retract the application it was sent with; that was
+// verified against `my-activity/applied-jobs` when the delete path was built.
+//
+// ## Why it needs a job id
+//
+// SEEK's document list is only rendered inside the apply wizard — `/profile/me`
+// shows the default alone, and the public profile namespace answers "This profile
+// is not available". So pruning has to open some live Quick Apply ad to reach the
+// list. The ad is never advanced past its first screen and nothing is submitted.
+
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import type { BrowserContext } from "playwright";
+
+import { deleteSavedDocument, radioOptions } from "./seek-driver.js";
+
+/** The non-document choice SEEK renders inside the same radio group. */
+const NOT_A_DOCUMENT = /^don't include a resum/i;
+
+export interface PruneResult {
+  /** Every label SEEK offered in the document group. */
+  saved: string[];
+  /** Those this pipeline generated, and may therefore delete. */
+  ours: string[];
+  /** Those left alone, with the reason. */
+  kept: Array<{ label: string; why: string }>;
+  deleted: string[];
+  errors: string[];
+}
+
+export interface PruneOptions {
+  context: BrowserContext;
+  /** sync/<slug>/resumes — the proof of what this pipeline generated. */
+  resumesDir: string;
+  /** A live Quick Apply job, used only to reach the document list. */
+  seekJobId: string;
+  /** Report what would go, delete nothing. */
+  dryRun: boolean;
+  /**
+   * A filename to leave in place even though it is ours.
+   *
+   * The role about to be applied for, when this runs immediately before a batch.
+   */
+  keep?: string;
+}
+
+export async function pruneGeneratedDocuments(options: PruneOptions): Promise<PruneResult> {
+  const { context, resumesDir, seekJobId, dryRun, keep } = options;
+  const result: PruneResult = { saved: [], ours: [], kept: [], deleted: [], errors: [] };
+
+  const page = await context.newPage();
+  try {
+    await page.goto(`https://www.seek.com.au/job/${encodeURIComponent(seekJobId)}/apply`, {
+      waitUntil: "domcontentloaded",
+      timeout: 60_000,
+    });
+    // The wizard is client-rendered and slow on the Pi; the same wait the form
+    // reader uses, for the same reason.
+    await page
+      .waitForSelector('[data-testid="continue-button"]', { state: "visible", timeout: 30_000 })
+      .catch(() => undefined);
+    await page.waitForTimeout(1500);
+
+    const offered = await radioOptions(page, "document-select");
+    result.saved = offered.map((o) => o.label);
+
+    if (result.saved.length === 0) {
+      result.errors.push(
+        `job ${seekJobId} served no document list; the apply wizard may not have rendered. ` +
+          "Nothing was deleted.",
+      );
+      return result;
+    }
+
+    for (const label of result.saved) {
+      if (NOT_A_DOCUMENT.test(label)) {
+        result.kept.push({ label, why: "not a document" });
+        continue;
+      }
+      if (keep !== undefined && label === keep) {
+        result.kept.push({ label, why: "needed by the application about to be sent" });
+        continue;
+      }
+      if (!existsSync(join(resumesDir, label))) {
+        result.kept.push({ label, why: "not generated by this pipeline" });
+        continue;
+      }
+      result.ours.push(label);
+    }
+
+    if (dryRun) return result;
+
+    for (const label of result.ours) {
+      const before = result.errors.length;
+      const gone = await deleteSavedDocument(page, label, result.errors);
+      if (gone) {
+        result.deleted.push(label);
+      } else if (result.errors.length === before) {
+        result.errors.push(`${label} was not deleted and nothing said why`);
+      }
+
+      // Reload between deletions. The document list is client state and a delete
+      // leaves it stale — `seek-document-cap-deletion` records the same thing
+      // breaking an upload that followed a delete on the same page session. The
+      // menus are read fresh each time, so a stale list produces "could not find
+      // the options menu" on the second deletion rather than a wrong deletion.
+      await page.reload({ waitUntil: "domcontentloaded", timeout: 60_000 }).catch(() => undefined);
+      await page
+        .waitForSelector('[data-testid="continue-button"]', { state: "visible", timeout: 30_000 })
+        .catch(() => undefined);
+      await page.waitForTimeout(1000);
+    }
+  } catch (err) {
+    result.errors.push(err instanceof Error ? err.message.split("\n")[0] : String(err));
+  } finally {
+    await page.close().catch(() => undefined);
+  }
+
+  return result;
+}

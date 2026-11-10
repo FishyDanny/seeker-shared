@@ -1,0 +1,10 @@
+{
+  "note": "The refusal the probe recorded on its first call, which asked for text.format json_object beside the web_search tool. These are the probe's own parsed fields (status, message, param, code) from its probe-result line, not the raw error body, which the probe did not keep. The error type was invalid_request_error.",
+  "request_asked_for": { "tools": [{ "type": "web_search" }], "text": { "format": { "type": "json_object" } } },
+  "refusal": {
+    "status": 400,
+    "message": "Web Search cannot be used with JSON mode.",
+    "param": "response_format",
+    "code": null
+  }
+}

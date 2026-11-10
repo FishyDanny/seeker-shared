@@ -1,0 +1,196 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://seeker.local/schema/job.schema.json",
+  "title": "JobOpportunity",
+  "description": "Data handoff contract between the Hermes agent and the Seeker dashboard. Hermes writes one JSON file per scraped role into sync/jobs/<id>.json. The backend server reads this directory and serves it to the React dashboard. The dashboard owns interactive `status` state; Hermes should default it to 'New Match'.",
+  "type": "object",
+  "required": [
+    "id",
+    "job_title",
+    "company",
+    "url",
+    "date_found",
+    "fitness_score",
+    "gap_analysis",
+    "talking_points",
+    "resume_path",
+    "source_of_truth_blocks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable, URL-safe unique id. Recommended: slug of company + job_title + short hash of url, e.g. 'acme-growth-marketer-a1b2c3'. Used as the filename stem and to locate the matching resume PDF."
+    },
+    "job_title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "company": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location": {
+      "type": "string"
+    },
+    "salary_range": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "date_found": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of when Hermes first scraped this role."
+    },
+    "fitness_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "0-100 alignment score. Keyword overlap + metric alignment against the Source of Truth."
+    },
+    "gap_analysis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short, plain-language summary of what her verified experience is missing relative to the role's hard requirements. Must reference only verified gaps, never assumed experience."
+    },
+    "talking_points": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/definitions/talking_point"
+      },
+      "description": "Exactly three pain-point solutions mapped to her verified background for interview prep."
+    },
+    "resume_path": {
+      "type": "string",
+      "description": "Filename of the generated tailored PDF inside sync/resumes/, e.g. 'acme-growth-marketer-a1b2c3.pdf'. The dashboard resolves this against /api/resumes/<filename>."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "New Match",
+        "Applied",
+        "Assessment",
+        "Interviewing",
+        "Offered",
+        "Rejected",
+        "Ghosted",
+        "Withdrawn",
+        "Archived"
+      ],
+      "description": "Pipeline status. The scoring step writes 'New Match' on first creation and never anything else; every later value is the operator's, set through the dashboard. 'Assessment' covers online assessments and take-homes. The four outcome statuses are recorded separately so response rate and ghost rate stay answerable — collapsing them into one bucket makes a rejection, a silence and a role that was never wanted indistinguishable afterwards. 'Ghosted' is the operator's judgement about an employer; nothing infers it from elapsed time."
+    },
+    "source_of_truth_blocks": {
+      "type": "array",
+      "description": "The ids of the achievement blocks from USER.md that Hermes selected and rephrased for this resume. Audit trail proving no hallucinated content reached the PDF.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ad_keywords_matched": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Job-ad keywords/requirements that matched her verified tags, for transparency on the score."
+    },
+    "ad_keywords_missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Job-ad keywords/requirements with no verified match; feeds gap_analysis."
+    },
+    "score_breakdown": {
+      "$ref": "#/definitions/score_breakdown",
+      "description": "How fitness_score was arrived at. Optional because jobs scored before this field existed do not have it, and it must never be reconstructed after the fact: ad_keywords_matched and ad_keywords_missing do not sum to the requirement set the scorer used, so a derived breakdown would be a plausible fabrication. Absent means 'not recorded', and the dashboard says exactly that."
+    },
+    "scraped_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scored_by": {
+      "type": "string",
+      "description": "Which instrument produced this evaluation. Absent or 'skill' means Claude wrote it through seek-intelligence; 'deterministic-lexical' and 'deterministic-semantic' mean pipeline/src/score.ts did. Recorded because the two share a 0-100 scale and are not the same measurement: a 68 from the skill is a judgement about whether the experience meets the ad, a 68 from the scorer is a calibrated guess from keyword coverage and title seniority. Never rewritten to the other value to obtain a preferred number."
+    },
+    "sot_block_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Block id to a short digest of that block's text in USER.md at the moment this evaluation and its resume body were written. Lets a later edit to the Source of Truth be detected: `npm run stale` compares these against USER.md as it stands, so a resume asserting a superseded job title or end date is found rather than remembered. Optional; absent means 'nothing can be established', which is reported as its own verdict and never as 'unchanged'."
+    },
+    "track": {
+      "type": "string",
+      "description": "Which search track brought this role in. A label saying which keyword list matched the title, not a judgement about fit. Absent on evaluations written before tracks existed and on profiles declaring none."
+    }
+  },
+  "definitions": {
+    "score_breakdown": {
+      "type": "object",
+      "required": [
+        "requirement_count",
+        "matched_count",
+        "keyword_score",
+        "metric_score"
+      ],
+      "properties": {
+        "requirement_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the requirement set R extracted from the ad in step 3.1."
+        },
+        "matched_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many requirements in R had an available block behind them."
+        },
+        "keyword_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "matched_count / requirement_count x 60."
+        },
+        "metric_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Awarded for metrics that credibly satisfy the ad's quantitative asks. 0 when the best blocks undershoot."
+        },
+        "metric_rationale": {
+          "type": "string",
+          "description": "One or two sentences on why metric_score landed where it did. This is what makes a score arguable rather than asserted."
+        }
+      }
+    },
+    "talking_point": {
+      "type": "object",
+      "required": [
+        "pain_point",
+        "evidence_block_id",
+        "pitch"
+      ],
+      "properties": {
+        "pain_point": {
+          "type": "string",
+          "description": "The specific problem the employer signal in the ad implies they need solved."
+        },
+        "evidence_block_id": {
+          "type": "string",
+          "description": "Id of the verified achievement block from USER.md that backs this claim. Must exist; the guardrail forbids inventing blocks."
+        },
+        "pitch": {
+          "type": "string",
+          "description": "One or two sentences she can say aloud in a phone screen, rephrased from the cited block to mirror the ad's vocabulary. No invented metrics."
+        }
+      }
+    }
+  }
+}

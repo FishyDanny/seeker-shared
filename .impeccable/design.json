@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-14T00:00:00+11:00",
+  "title": "Design System: Seeker",
+  "extensions": {
+    "colorMeta": {
+      "ink-text": { "role": "neutral", "displayName": "Ink (slate ramp)", "canonical": "#162120", "tonalRamp": ["#0C1716", "#162120", "#232F2E", "#34413F", "#465554", "#5A6967", "#6F7E7C", "#879593", "#D3DBD9", "#E6EBEA", "#F2F5F4"] },
+      "ink-rail": { "role": "neutral", "displayName": "Ink Rail", "canonical": "#0C1716" },
+      "ground": { "role": "neutral", "displayName": "Cool Ground", "canonical": "#F2F5F4" },
+      "surface": { "role": "neutral", "displayName": "Working Surface", "canonical": "#FFFFFF" },
+      "line": { "role": "neutral", "displayName": "Rule", "canonical": "#D3DBD9" },
+      "line-strong": { "role": "neutral", "displayName": "Field Edge", "canonical": "#879593" },
+      "eucalyptus-action": { "role": "primary", "displayName": "Eucalyptus (brand, sky, blue, indigo ramp)", "canonical": "#0B6E68", "tonalRamp": ["#052220", "#0B3B38", "#0A4844", "#095A55", "#0B6E68", "#17867F", "#3FA39C", "#73C2BC", "#A9DBD7", "#D3EDEB", "#ECF7F6"] },
+      "eucalyptus-tint": { "role": "primary", "displayName": "Eucalyptus Tint", "canonical": "#D3EDEB" },
+      "wattle": { "role": "secondary", "displayName": "Wattle", "canonical": "#FFCD3C" },
+      "sent": { "role": "tertiary", "displayName": "Sent Green (emerald ramp)", "canonical": "#1B6C3A", "tonalRamp": ["#082113", "#113C23", "#144829", "#175A31", "#1B6C3A", "#268449", "#45A162", "#74BF8B", "#A8D9B6", "#D4EDDB", "#EDF7F0"] },
+      "closing": { "role": "tertiary", "displayName": "Closing Amber (amber, yellow ramp)", "canonical": "#8A4F08", "tonalRamp": ["#361C03", "#5E350E", "#713F0C", "#8A4F08", "#9A5A05", "#D17E0A", "#EE9A22", "#F8B74D", "#FCD48A", "#FEEBC2", "#FFF7E6"] },
+      "stopped": { "role": "tertiary", "displayName": "Stopped Red (red, rose ramp)", "canonical": "#B32A23", "tonalRamp": ["#380B09", "#661E1B", "#7B1F1B", "#95211C", "#B32A23", "#CF3F37", "#E2645C", "#EE918A", "#F6BCB6", "#FBDEDB", "#FDF1F0"] },
+      "restricted": { "role": "tertiary", "displayName": "Restricted Violet (violet ramp)", "canonical": "#6540B0", "tonalRamp": ["#231640", "#3A2862", "#452D77", "#543592", "#6540B0", "#7A55CB", "#9878DC", "#B9A3E9", "#D6C9F3", "#EAE3F9", "#F5F2FC"] }
+    },
+    "typographyMeta": {
+      "page-title": { "displayName": "Page title", "purpose": "The page h1 and a role's title on its own page." },
+      "section-title": { "displayName": "Section title", "purpose": "Every Section heading, sentence case." },
+      "title": { "displayName": "Title", "purpose": "Sub-headings and card titles." },
+      "stat": { "displayName": "Stat", "purpose": "Figures in a Stat block, tabular." },
+      "body": { "displayName": "Body", "purpose": "The working size: tables, panels, hints, buttons." },
+      "body-long": { "displayName": "Body long", "purpose": "Longer reading, held to max-w-prose." },
+      "label": { "displayName": "Label", "purpose": "Tags, table header text, captions." },
+      "machine": { "displayName": "Machine", "purpose": "Identifiers copied rather than read: block ids, codes, tokens." }
+    },
+    "shadows": [
+      { "name": "pop", "value": "0 12px 32px -12px rgb(12 23 22 / 0.35), 0 2px 6px -2px rgb(12 23 22 / 0.12)", "purpose": "Dialogs and toasts only. Panels are flat." }
+    ],
+    "focus": [
+      { "name": "focus-ring", "value": "outline: 3px solid #FFCD3C; outline-offset: 2px; box-shadow: 0 0 0 2px #0C1716", "purpose": "Every interactive element." },
+      { "name": "focus-inset", "value": "outline: 3px solid #FFCD3C; outline-offset: -5px; box-shadow: inset 0 0 0 2px #0C1716", "purpose": "Controls inside a container that clips: the segmented control, the task list." },
+      { "name": "focus-link", "value": "outline: none; background: #FFCD3C; color: #0C1716; text-decoration: underline; text-decoration-thickness: 3px", "purpose": "A focused text link becomes a wattle block." }
+    ],
+    "motion": [
+      { "name": "colour-transition", "value": "transition-property: color, background-color, border-color; 150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Hover and pressed states on buttons, rows and tabs. Reduced motion collapses all transitions." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action that moves the task on.",
+      "html": "<button class=\"ds-btn-primary\">Save status</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: none; border-radius: 6px; background: #0B6E68; color: #FFFFFF; font: 600 14px/20px 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color 150ms; } .ds-btn-primary:hover { background: #095A55; } .ds-btn-primary:active { background: #0A4844; } .ds-btn-primary:focus-visible { outline: 3px solid #FFCD3C; outline-offset: 2px; box-shadow: 0 0 0 2px #0C1716; } .ds-btn-primary:disabled { background: #D3DBD9; color: #5A6967; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action beside a primary.",
+      "html": "<button class=\"ds-btn-secondary\">Open the ad</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid #879593; border-radius: 6px; background: #FFFFFF; color: #162120; font: 600 14px/20px 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-btn-secondary:hover { border-color: #5A6967; background: #F2F5F4; } .ds-btn-secondary:focus-visible { outline: 3px solid #FFCD3C; outline-offset: 2px; box-shadow: 0 0 0 2px #0C1716; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "A destructive action, set apart by empty space.",
+      "html": "<button class=\"ds-btn-danger\">Remove</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid #EE918A; border-radius: 6px; background: #FFFFFF; color: #95211C; font: 600 14px/20px 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; cursor: pointer; } .ds-btn-danger:hover { background: #FDF1F0; } .ds-btn-danger:focus-visible { outline: 3px solid #FFCD3C; outline-offset: 2px; box-shadow: 0 0 0 2px #0C1716; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled field with a one-line hint.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Search roles</span><input class=\"ds-input\" placeholder=\"Title or employer\"></label>",
+      "css": ".ds-field { display: block; font-family: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; } .ds-field-label { display: block; margin-bottom: 6px; font: 600 14px/20px inherit; color: #162120; } .ds-input { width: 100%; padding: 8px 12px; border: 1px solid #879593; border-radius: 4px; background: #FFFFFF; color: #162120; font: 400 14px/20px 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; } .ds-input::placeholder { color: #5A6967; } .ds-input:hover { border-color: #5A6967; } .ds-input:focus-visible { outline: 3px solid #FFCD3C; outline-offset: 2px; box-shadow: 0 0 0 2px #0C1716; }"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "badge-neutral",
+      "description": "The state is the word; the colour only agrees with it. Square-shouldered, never a pill.",
+      "html": "<span class=\"ds-tag ds-tag-info\">New Match</span> <span class=\"ds-tag ds-tag-accent\">Tailored</span> <span class=\"ds-tag ds-tag-success\">Interviewing</span> <span class=\"ds-tag ds-tag-warning\">Due in 2 days</span> <span class=\"ds-tag ds-tag-danger\">Rejected</span> <span class=\"ds-tag ds-tag-restricted\">Students only</span> <span class=\"ds-tag ds-tag-neutral\">Not written</span> <span class=\"ds-tag ds-tag-estimate\">KW</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; white-space: nowrap; padding: 2px 6px; border-radius: 4px; font: 600 12px/16px 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; } .ds-tag-neutral { background: #E6EBEA; color: #232F2E; } .ds-tag-info { background: #ECF7F6; color: #0A4844; } .ds-tag-accent { background: #D3EDEB; color: #0B3B38; } .ds-tag-success { background: #D4EDDB; color: #144829; } .ds-tag-warning { background: #FEEBC2; color: #5E350E; } .ds-tag-danger { background: #FBDEDB; color: #7B1F1B; } .ds-tag-restricted { background: #EAE3F9; color: #452D77; } .ds-tag-estimate { background: #FFFFFF; color: #232F2E; outline: 1px dashed #6F7E7C; outline-offset: -1px; }"
+    },
+    {
+      "name": "Score Mark",
+      "kind": "custom",
+      "refersTo": "score-mark-80",
+      "description": "Fit on a fixed five-step weight ramp; an estimate is hollow and dashed.",
+      "html": "<span class=\"ds-score ds-score-4\">86</span> <span class=\"ds-score ds-score-3\">74</span> <span class=\"ds-score ds-score-2\">63</span> <span class=\"ds-score ds-score-1\">48</span> <span class=\"ds-score ds-score-0\">22</span> <span class=\"ds-score ds-score-est\">71</span>",
+      "css": ".ds-score { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 28px; border-radius: 6px; font: 600 14px/20px 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.025em; } .ds-score-4 { background: #162120; color: #FFFFFF; } .ds-score-3 { background: #095A55; color: #FFFFFF; } .ds-score-2 { background: #D3EDEB; color: #0B3B38; box-shadow: inset 0 0 0 1px #73C2BC; } .ds-score-1 { background: #E6EBEA; color: #232F2E; } .ds-score-0 { background: #FFFFFF; color: #465554; box-shadow: inset 0 0 0 1px #879593; } .ds-score-est { background: #FFFFFF; color: #34413F; outline: 1px dashed #6F7E7C; outline-offset: -1px; }"
+    },
+    {
+      "name": "Rail",
+      "kind": "nav",
+      "refersTo": "rail-link-active",
+      "description": "The ink rail; wattle marks where you are.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z\"/></svg><span>Launchpad</span></a><a class=\"ds-rail-link ds-rail-active\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6\"/></svg><span>Jobs</span><span class=\"ds-rail-count\">12</span></a><a class=\"ds-rail-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16v12H4zM4 7l8 6 8-6\"/></svg><span>To do</span></a></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 2px; width: 240px; padding: 16px 12px; background: #0C1716; font-family: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; } .ds-rail-link { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 6px; color: #D3DBD9; font-size: 14px; line-height: 20px; text-decoration: none; transition: background-color 150ms; } .ds-rail-link svg { color: #6F7E7C; } .ds-rail-link:hover { background: #162120; color: #FFFFFF; } .ds-rail-active { background: #232F2E; color: #FFFFFF; font-weight: 600; } .ds-rail-active svg { color: #FFCD3C; } .ds-rail-count { margin-left: auto; padding: 0 6px; border-radius: 4px; background: #FFCD3C; color: #0C1716; font-size: 12px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-rail-link:focus-visible { outline: 3px solid #FFCD3C; outline-offset: 2px; box-shadow: 0 0 0 2px #0C1716; }"
+    },
+    {
+      "name": "Status Filter",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "A segmented control that narrows the view; every segment shows its count, zero included.",
+      "html": "<div class=\"ds-seg\" role=\"group\"><button class=\"ds-seg-btn\" aria-pressed=\"false\">All <span>1,340</span></button><button class=\"ds-seg-btn ds-seg-on\" aria-pressed=\"true\">New <span>212</span></button><button class=\"ds-seg-btn\" aria-pressed=\"false\">Offered <span>0</span></button></div>",
+      "css": ".ds-seg { display: inline-flex; overflow: hidden; border: 1px solid #879593; border-radius: 6px; background: #FFFFFF; font-family: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; } .ds-seg-btn { padding: 6px 12px; border: none; border-right: 1px solid #D3DBD9; background: transparent; color: #34413F; font-size: 14px; line-height: 20px; cursor: pointer; } .ds-seg-btn:last-child { border-right: none; } .ds-seg-btn span { margin-left: 6px; color: #5A6967; font-variant-numeric: tabular-nums; } .ds-seg-btn:hover { background: #F2F5F4; color: #162120; } .ds-seg-on, .ds-seg-on:hover { background: #162120; color: #FFFFFF; font-weight: 600; } .ds-seg-on span { color: #D3DBD9; } .ds-seg-btn:focus-visible { outline: 3px solid #FFCD3C; outline-offset: -5px; box-shadow: inset 0 0 0 2px #0C1716; }"
+    },
+    {
+      "name": "Task List",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "A role's application as a public-service task list; 1px gaps over the rule colour are the dividers.",
+      "html": "<nav class=\"ds-tasks\"><button class=\"ds-task\"><span class=\"ds-task-l\"><span class=\"ds-check ds-check-done\"><svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span>Resume</span><span class=\"ds-tag ds-tag-accent\">Tailored</span></button><button class=\"ds-task\"><span class=\"ds-task-l\"><span class=\"ds-check ds-check-done\"><svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span>Cover letter</span><span class=\"ds-tag ds-tag-accent\">Ready</span></button><button class=\"ds-task\"><span class=\"ds-task-l\"><span class=\"ds-check\"></span>Application form</span><span class=\"ds-tag ds-tag-neutral\">Not sent</span></button><button class=\"ds-task\"><span class=\"ds-task-l\"><span class=\"ds-check\"></span>Follow-up</span><span class=\"ds-tag ds-tag-neutral\">Not yet</span></button></nav>",
+      "css": ".ds-tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid #D3DBD9; border-radius: 8px; background: #D3DBD9; font-family: 'Public Sans Variable', 'Public Sans', system-ui, sans-serif; } .ds-task { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: none; background: #FFFFFF; text-align: left; cursor: pointer; } .ds-task:hover { background: #F2F5F4; } .ds-task:hover .ds-task-l { text-decoration: underline; } .ds-task-l { display: flex; align-items: center; gap: 10px; color: #0C1716; font-size: 14px; font-weight: 600; } .ds-check { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 2px solid #879593; border-radius: 9999px; background: #FFFFFF; box-sizing: border-box; } .ds-check-done { border: none; background: #162120; color: #FFFFFF; } .ds-task:focus-visible { outline: 3px solid #FFCD3C; outline-offset: -5px; box-shadow: inset 0 0 0 2px #0C1716; } .ds-tag { display: inline-flex; padding: 2px 6px; border-radius: 4px; font: 600 12px/16px inherit; } .ds-tag-accent { background: #D3EDEB; color: #0B3B38; } .ds-tag-neutral { background: #E6EBEA; color: #232F2E; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Plain-Language Public Service",
+    "overview": "Seeker is a record a person audits: every score, document and send has to be traceable to where it came from. The dashboard is therefore set out the way the best Australian public digital services set out a service. Plain words, one heading per thing, a status as a word in a tag, the reasoning kept but put behind a \"Why?\" disclosure rather than spread across the screen. This is the world the user chose (seed aa411979, ordered option 6); it was built code-first and these rules are read off the shipped code.\n\nThe shell is a deep ink rail on the left; the work sits on a cool, faintly green ground with white surfaces divided by 1px rules. One numbered, ink-tinted neutral ramp is the only grey in the product. Action is a deep eucalyptus teal. Focus is a wattle-yellow block with a dark inner ring, and the same yellow marks \"you are here\" on the rail. State colours do jobs only (sent, closing, stopped, restricted) and always agree with a word. Density is that of a working tool used once or twice a day over thousands of rows: compact, uniform, never decorative.\n\nScope, stated as a fact of the build: the Jobs page (Roles), its Overnight tab and a role's own page were rebuilt in this world, and the finish review shipped them. Every other screen (Settings, Profile, Launchpad, To do, Special requests, Admin, sign-in and the rest) inherits the world only through the remapped tokens and the removal of small uppercase tracked labels; those screens still carry their older structure and long copy. The app is light only: `color-scheme: light` is declared, no component uses a `dark:` utility, and Tailwind's `darkMode: \"media\"` setting is therefore inert. There is no dark scheme.",
+    "keyCharacteristics": [
+      "One ink-tinted neutral ramp; every grey on every screen comes from it.",
+      "Eucalyptus for action, wattle for focus and position, state colours only beside their word.",
+      "Public Sans throughout, sentence case, tabular figures in every number.",
+      "Flat white surfaces on a cool ground, 1px rules, one shadow for things that float.",
+      "Fit is drawn as a five-step weight ramp before the number is read; an estimate is hollow and dashed.",
+      "The long explanation lives behind \"Why?\"; the surface carries a heading and one line."
+    ],
+    "rules": [
+      { "name": "The One Grey Rule", "body": "There is exactly one neutral ramp. A screen nobody has redesigned still speaks the same language because its `slate` is this ramp; never add a second grey.", "section": "colors" },
+      { "name": "The Word First Rule", "body": "A state colour never carries meaning alone. Every tag shows its word; every state dot sits beside a sentence (WCAG 1.4.1).", "section": "colors" },
+      { "name": "The Sent Means Sent Rule", "body": "Green is spent on applications that went out and their outcomes. Written, ready, tailored, done and matched are eucalyptus accent; gaps are neutral.", "section": "colors" },
+      { "name": "The No Kicker Rule", "body": "A heading is a real heading in sentence case. No small uppercase tracked label above it, anywhere; the rebuild removed them across every screen.", "section": "typography" },
+      { "name": "The Tabular Rule", "body": "Every number lines up: `td`, `th` and `.tabular-nums` set tabular figures, and every count, score, date and distance uses them.", "section": "typography" },
+      { "name": "The Only Things That Float Rule", "body": "A shadow means the element is above the page: dialog or toast. Panels, cards, tables and tags never cast one.", "section": "elevation" },
+      { "name": "The Square Tag Rule", "body": "A status tag is a 4px-cornered rectangle set in the body face, never a pill.", "section": "shapes" }
+    ],
+    "dos": [
+      "**Do** write `slate`, `brand` and the other remapped names in components; they are this world's ramps. Keep the ramps as hex literals in `tailwind.config.js`.",
+      "**Do** put a word in every tag and beside every state dot.",
+      "**Do** draw fit with the Score Mark, and draw an estimate hollow and dashed.",
+      "**Do** give every Section a sentence-case heading and at most one line of hint; move longer reasoning into \"Why?\".",
+      "**Do** keep jobs-table rows at exactly 80px and clamp anything that could grow.",
+      "**Do** use `.focus-inset` for controls inside a container that clips.",
+      "**Do** set a danger action apart from the primary actions by empty space."
+    ],
+    "donts": [
+      "**Don't** add small uppercase tracked labels (kickers, eyebrows) above headings.",
+      "**Don't** add a grey outside the ink ramp, or a hex value in a className.",
+      "**Don't** put a shadow on a panel, card, table or tag; `pop` is for dialogs and toasts.",
+      "**Don't** use sent green for \"written\" or \"ready\"; that is the eucalyptus accent.",
+      "**Don't** use wattle as a content fill; it is focus and position only.",
+      "**Don't** make a status tag a pill.",
+      "**Don't** let the jobs table scroll sideways.",
+      "**Don't** use `window.confirm`, `window.prompt`, arbitrary text sizes or a removed focus outline (design-lint holds these at zero)."
+    ]
+  }
+}

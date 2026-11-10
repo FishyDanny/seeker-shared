@@ -1,0 +1,121 @@
+# Seeker's daily run on seeker-host.
+#
+# Install (as danny, on the Pi):
+#   mkdir -p ~/.config/systemd/user
+#   cp ~/seeker/deploy/seeker-daily.* ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now seeker-daily.timer
+#   loginctl enable-linger danny        # so the timer runs with nobody logged in
+#
+# Watch it:
+#   systemctl --user list-timers seeker-daily.timer
+#   journalctl --user -u seeker-daily.service -f
+#
+# A user unit rather than a system one, because the Docker socket access and the
+# seeker-data directory both belong to danny, and a system unit would run this as
+# root against files owned by somebody else. `enable-linger` is the part that is
+# easy to forget and produces a timer that only fires while an SSH session
+# happens to be open.
+
+[Unit]
+Description=Seeker daily job search and application run
+Documentation=file:/home/pi/seeker/docs/auto-apply.md
+# Docker has to be up. Without this the first boot-time firing fails and the
+# timer's Persistent= catch-up then runs it a second time an hour later.
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/seeker
+
+# `run --rm` rather than a long-lived service: this is a batch job whose exit
+# code is the result. Compose's `pipeline` service sits behind the `batch`
+# profile so `up -d` never starts it.
+# Every profile on the disk, not one slug written into a unit file.
+#
+# This said `pi-daily.sh danny` until 23 August 2026, from a time when danny and
+# one other profile were the only profiles that would ever exist. That other
+# profile was therefore never run on this host, and every account created through the registration page
+# got a profile directory nothing has ever scraped for -- an empty dashboard,
+# which is precisely what a quiet fortnight in somebody's field looks like.
+# No `--only`, so every profile runs. That reverses the filter added on 23
+# August 2026, and the reason is what registration turned this host into.
+#
+# `--only=danny` was correct while danny was the only account. It is not correct
+# now that anybody can sign up: their profile is created, their search is
+# configured, their dashboard says a search will run overnight -- and the unit
+# file skipped them. An account that can never be searched for is an empty board
+# forever, which is exactly what a quiet fortnight in their field looks like.
+#
+# Running them is not the same as applying for them, and that distinction is
+# what makes this safe. Applying is gated by config/auto-apply-policy.json,
+# which is keyed per profile and empty until somebody types a phrase on the
+# settings page of their own account. A nightly run for a profile with no policy
+# scrapes, scores and renders, and sends nothing.
+#
+# The count is still printed every morning, and zero is still a failure rather
+# than a quiet night.
+ExecStart=/usr/bin/docker compose run --rm pipeline sh /app/scripts/pi-nightly-all.sh
+
+# Then tell anybody who asked to be told what the mailbox found.
+#
+# In the `seeker` service rather than `pipeline`, because the digest reads
+# `config/users.json` for the opt-in and the address, and the server owns that
+# file. And after ExecStart rather than inside pi-daily.sh, because the signals
+# it reports on are written by the step that just ran.
+#
+# `-` so a failure here cannot fail the run. A digest that did not go out is a
+# message somebody reads a day late; the run that produced it already succeeded,
+# and marking the unit failed would trigger the hourly retry above and re-scrape
+# a board for no reason.
+#
+# Sends nothing unless SEEKER_DIGEST_COMMAND is set in the environment of the
+# `seeker` service. Without it the digests are built, logged and not sent, and
+# no account's high-water mark moves.
+
+# Then one day of the dual-read comparison, if this host has a second store.
+#
+# #37 step 4 asks for a week of runs with disagreements at zero, and a week of
+# runs somebody has to remember to start is not a week of runs. In the `seeker`
+# service for the same reason as the digest: the code lives there.
+#
+# With no SEEKER_STORE_URL it says so and exits 0, because not-configured is the
+# expected state before the migration starts. With one it cannot reach, it exits
+# non-zero and says CONFIGURED BUT UNREACHABLE -- which is the case that would
+# otherwise produce a week of zeroes while comparing nothing.
+# The digest goes out whether the run succeeded or not. As ExecStartPost it
+# ran only when every profile succeeded, so the night somebody most needed a
+# message was the night none was sent. The dual-read comparison is gone: the
+# Postgres shadow store was stopped on 24 September 2026.
+ExecStopPost=-/usr/bin/docker compose exec -T seeker npm run --silent digest -- --send
+
+# Long enough for a full scrape plus five applications with randomised pauses of
+# up to 25 minutes between them, and short enough that a hung browser is killed
+# rather than left holding a signed-in session overnight.
+TimeoutStartSec=4h
+
+# One retry an hour later, which covers a board that was briefly down.
+#
+# `RestartPreventExitStatus=2` is kept and no longer does much: exit 2 meant the
+# SEEK session had expired, which needed a person and was worth not retrying. A
+# missing session no longer stops a run at all -- it skips the three apply steps
+# and everything else proceeds -- so that exit is now rare. It is left in place
+# because the abort machinery in pi-daily.sh still uses exit 2 for the failures
+# that genuinely need somebody, and retrying those an hour later helps nobody.
+#
+# Note that a non-zero exit now means "at least one profile failed", not "the
+# run failed". pi-nightly-all.sh runs every profile before reporting, so a retry
+# re-runs all of them; that is wasteful rather than wrong, and the alternative is
+# remembering per-profile state across a systemd restart.
+#
+# No retry at all, as of 29 August 2026. The retry above did the thing the
+# paragraph before it called wasteful, at a scale it did not anticipate: with
+# every profile failing at the report line, the wrapper exited 1, the unit
+# restarted an hour after each pass ended, and the Pi ran nine full board
+# sweeps roughly every ninety minutes around the clock for five days -- and
+# requested a SEEK sign-in code for danny on every pass, thirty-five of them in
+# the last hundred emails. One profile's audit failing is enough to trigger it.
+# A daily run is a daily run; a board that was briefly down is tomorrow's run.
+Restart=no
+
+[Install]
+WantedBy=default.target

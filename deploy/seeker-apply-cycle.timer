@@ -1,0 +1,18 @@
+[Unit]
+Description=Run Seeker's daytime apply cycle every three hours from midday
+Documentation=file:/home/pi/seeker/docs/auto-apply.md
+
+[Timer]
+# 13:00, 16:00, 19:00 and 22:00. The morning run at 10:15 does the first
+# pass of the day with the scoring in front of it; these pick up what it
+# left -- a session that died, a letter that landed, an ad posted after it.
+# Nothing between 22:00 and 13:00: an ad posted overnight is scored by the
+# morning run before any cycle sees it.
+OnCalendar=*-*-* 13/3:00
+RandomizedDelaySec=600
+Persistent=true
+
+Unit=seeker-apply-cycle.service
+
+[Install]
+WantedBy=timers.target

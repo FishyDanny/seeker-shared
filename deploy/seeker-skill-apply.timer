@@ -1,0 +1,23 @@
+# An hour and a half after the nightly starts, so it scores what that run found.
+#
+# The nightly is scheduled at 08:30 with up to an hour of jitter and takes about
+# forty minutes, so 10:15 clears it on an ordinary morning. If it has not, this
+# run simply finds fewer newly-applyable ads and the next one picks them up —
+# there is no ordering constraint that breaks, only work deferred a day.
+#
+# `Persistent=true` so a Pi that was off at 10:15 runs this when it comes back,
+# for the same reason the nightly does: a missed morning is a day of
+# applications nobody chose to skip.
+
+[Unit]
+Description=Run Seeker's skill scoring and applier each morning
+Documentation=file:/home/pi/seeker/docs/auto-apply.md
+
+[Timer]
+OnCalendar=*-*-* 10:15
+RandomizedDelaySec=900
+Persistent=true
+Unit=seeker-skill-apply.service
+
+[Install]
+WantedBy=timers.target

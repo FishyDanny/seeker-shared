@@ -1,0 +1,36 @@
+# When the daily run fires.
+#
+# ## Why the start time is deliberately imprecise
+#
+# `RandomizedDelaySec` is not tidiness. Five applications that arrive every
+# weekday at 08:00:00 exactly are a pattern in somebody's request log, and the
+# whole point of the randomised pauses inside a run is defeated if the run itself
+# is a metronome. An hour of jitter on the start, on top of minutes of jitter
+# between applications, means no two days look alike.
+#
+# ## Why in the morning, every day
+#
+# An application that lands at 3am is timestamped 3am in the recruiter's inbox.
+# Mid-morning is when a person would have sent it. Nothing technical turns on
+# this; it is the same reason the resume gets a human filename. Until 29 August
+# 2026 this ran on weekdays only; it runs every day now because ads posted on a
+# Friday afternoon were otherwise not scored until Monday, and the daily cap
+# already bounds what a weekend run can send.
+
+[Unit]
+Description=Run Seeker daily each morning
+Documentation=file:/home/pi/seeker/docs/auto-apply.md
+
+[Timer]
+OnCalendar=*-*-* 08:30
+RandomizedDelaySec=3600
+
+# Catch up on a run missed because the Pi was off or rebooting. The daily cap is
+# counted from the submission ledger rather than from the run, so a catch-up
+# firing on the same day cannot send a second batch of five.
+Persistent=true
+
+Unit=seeker-daily.service
+
+[Install]
+WantedBy=timers.target

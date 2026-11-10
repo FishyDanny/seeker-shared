@@ -1,0 +1,60 @@
+{
+  "_readme": [
+    "Permissions for the scoring pass that scripts/run-nightly.ps1 runs as `claude -p`,",
+    "and that the Pi runs the same way against its own checkout.",
+    "",
+    "Rules must use Edit(path), not Write(path): file permission checks only match",
+    "Edit rules, and a Write rule here does not narrow the deny list -- it makes the",
+    "whole file invalid. `claude -p` then exits 1 before doing anything, run-nightly",
+    "falls back to the deterministic scorer, and the only visible symptom is that",
+    "evaluations carry scored_by: deterministic-lexical. That is what had happened:",
+    "1014 of 1130 evaluations were deterministic and 63 were skill-scored.",
+    "",
+    "Paths are per-profile. Outputs live under sync/<slug>/, so a rule written",
+    "against sync/jobs/** matches nothing that exists.",
+    "",
+    "The docker forms of the two landing commands are allowed as well as the bare",
+    "ones. On the Pi the pipeline's node_modules live only inside the image, so the",
+    "batch is landed with `docker compose run --rm -T pipeline npm run ...`. It is",
+    "the same script either way -- the guardrails are in write-evaluations.ts and",
+    "write-cover-letters.ts, not in how they are invoked -- and each prefix names",
+    "one command rather than allowing docker generally."
+  ],
+  "permissions": {
+    "allow": [
+      "Read(./**)",
+      "Edit(./sync/*/jobs/**)",
+      "Edit(./sync/*/resumes/**)",
+      "Edit(./sync/*/cover-letters/**)",
+      "Edit(./sync/*/_batches/**)",
+      "Bash(npm run validate:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run write-evaluations:*)",
+      "Bash(npm run write-cover-letters:*)",
+      "Bash(npm run readiness:*)",
+      "Bash(npm run placement:*)",
+      "Bash(docker compose run --rm -T pipeline npm run --silent write-evaluations:*)",
+      "Bash(docker compose run --rm -T pipeline npm run --silent write-cover-letters:*)",
+      "Bash(docker compose run --rm -T pipeline npm run --silent readiness:*)",
+      "Bash(docker compose run --rm -T pipeline npm run --silent validate:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./profiles/**)",
+      "Edit(./config/**)",
+      "Edit(./sync/*/status-overrides.json)",
+      "Edit(./sync/*/correspondence.json)",
+      "Edit(./sync/*/actions.json)",
+      "Edit(./sync/*/job-meta.json)",
+      "Edit(./sync/*/cover-letter-edits.json)",
+      "Edit(./sync/*/contact-state.json)",
+      "Edit(./sync/*/apply-answers.json)",
+      "Edit(./sync/*/apply-authorisations.json)",
+      "Edit(./sync/*/apply-accounts.json)",
+      "Edit(./sync/*/submission-ledger.json)",
+      "Edit(./sync/*/autopilot-pause.json)",
+      "Edit(./sync/*/seek-session.json)"
+    ]
+  }
+}

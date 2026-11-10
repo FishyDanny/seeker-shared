@@ -1,0 +1,31 @@
+# When new mail is labelled: every fifteen minutes, all day.
+#
+# Fifteen because the reason this exists is an interview invitation that
+# arrived at 11:23 on 6 October 2026 and whose sessions were full by 16:42.
+# Step 9 reads the mailbox seven times a day; the gaps between those are where
+# an invitation can sit unseen for hours. A run that finds nothing new lists
+# two days of envelopes and exits, which is one IMAP call.
+#
+# No RandomizedDelaySec, for the reason seeker-email-scan.timer gives: this
+# reads the operator's own mailbox with their own credentials, and there is
+# nobody to look like a robot to.
+#
+# Not Persistent. A slot missed while the Pi was off is simply the next slot;
+# a run lists two days of mail, so nothing in between is lost.
+#
+# At 4, 19, 34 and 49 past, not on the quarter hours. Step 9 runs on its own
+# timer at 07:15, 10:00, 16:00 and 17:15, and this one starts step 9 too when
+# something urgent lands; on the quarter hours the two would meet at the scan's
+# lock, and the one refused (exit 4) reads as a failed scan in its run log.
+
+[Unit]
+Description=Label new Seeker mail every fifteen minutes
+Documentation=file:/home/pi/seeker/docs/plans/2026-10-17-mail-labels-design.md
+
+[Timer]
+OnCalendar=*:4/15
+Persistent=false
+Unit=seeker-mail-label.service
+
+[Install]
+WantedBy=timers.target

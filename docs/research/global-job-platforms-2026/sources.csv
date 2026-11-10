@@ -1,0 +1,34 @@
+source_file,type,credibility_for_scope,recency,bias_or_limitation
+sources/gradconnection.md,platform guidance,medium,check transition,vendor and service retirement
+sources/prosple.md,platform listing,medium,listing specific,search snippet only
+sources/seek-profile.md,platform guidance,medium,check current,vendor
+sources/seek-safety.md,platform guidance,high for safety advice,check current,vendor
+sources/workforce-australia.md,government guidance,high,check current,search snippet only
+sources/jobaccess.md,government guidance,high,check current,eligibility varies
+sources/myfuture.md,public career service,high for described features,check current,not a job placement study
+sources/fair-work.md,government guidance,high,check current,not individual legal advice
+sources/mycareersfuture.md,government programme,high for described programme,check current,Singapore only
+sources/jobstreet.md,platform tool,medium,check current,vendor
+sources/wellfound.md,platform help,medium,check current,vendor and pay visibility varies
+sources/handshake.md,platform help,medium,2025,US specific
+sources/welcome-to-the-jungle.md,platform help,medium,check current,some feature described as forthcoming
+sources/linkedin.md,platform help,medium,check current,vendor and premium restriction
+sources/indeed.md,platform help,medium,check current,Canada context
+sources/glassdoor.md,platform help,medium,check current,search snippet and anonymous content
+sources/arbeitnow.md,platform page,medium,check current,Germany focus
+sources/eures.md,government service,high,check current,Europe scope
+sources/europass.md,government service,high,check current,Europe scope
+sources/uk-careers.md,government service,high,check current,UK scope
+sources/careeronestop.md,government service,high,check current,US occupational data
+sources/forage.md,platform guidance,medium,check current,vendor and not employment
+sources/interviewing-io.md,platform page,medium,check current,vendor and possible fees
+sources/codesignal.md,platform help,medium,check current,employer acceptance varies
+sources/credly.md,platform article,medium,check current,vendor and issuer dependent
+sources/levels.md,platform page,medium,check current,verified stream not all data
+sources/linkedin-learning.md,platform course,medium,check current,vendor and possible fees
+sources/jan.md,public service,high,check current,US scope
+sources/scamwatch.md,government guidance,high,check current,search snippet only
+sources/remote.md,employer careers page,high for that employer,check current,not representative of all jobs
+sources/stanford.md,research interview,high for study description,2026,not evidence of interventions
+sources/academic-fairness.md,academic review,high for research context,2025,not a Seeker audit
+sources/seeker-capability-review.md,repository inspection,high for inspected code,2026-11-06,not a live configuration audit

@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seeker — Interactive Feature & Interaction Mockup</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-hover: #1f2937;
+      --surface-border: #1f2937;
+      --border: #374151;
+      --border-subtle: #1e293b;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      
+      --accent: #3b82f6;
+      --accent-muted: rgba(59, 130, 246, 0.15);
+      --accent-text: #60a5fa;
+      
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-text: #34d399;
+      
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-text: #fbbf24;
+      
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-text: #f87171;
+
+      --purple: #8b5cf6;
+      --purple-bg: rgba(139, 92, 246, 0.12);
+      --purple-text: #a78bfa;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar Navigation */
+    aside {
+      width: 250px;
+      background: #0d1322;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title .badge-ver {
+      font-size: 10px;
+      background: var(--accent-muted);
+      color: var(--accent-text);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+    }
+    .profile-selector {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,0.02);
+    }
+    .profile-selector label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .profile-select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav {
+      padding: 12px 8px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-section {
+      margin-bottom: 16px;
+    }
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      color: var(--text-muted);
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .nav-item .count-pill {
+      margin-left: auto;
+      font-size: 11px;
+      background: rgba(255,255,255,0.15);
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Top Bar */
+    header {
+      height: 56px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #0d1322;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+    .header-title {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); }
+    .btn-outline-danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger-text);
+    }
+    .btn-outline-danger:hover { background: var(--danger-bg); }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sub-view containers */
+    .view-panel {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Guardrail Warning Banner */
+    .guardrail-banner {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      color: #d8b4fe;
+    }
+    .guardrail-banner strong { color: #fff; }
+
+    /* Cards & Grid Layouts */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-verified { background: var(--success-bg); color: var(--success-text); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-guessed { background: var(--warning-bg); color: var(--warning-text); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-unknown { background: rgba(156, 163, 175, 0.15); color: var(--text-muted); border: 1px solid rgba(156, 163, 175, 0.3); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple-text); border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-accent { background: var(--accent-muted); color: var(--accent-text); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    /* Table Styles */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      background: #0d1322;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    tr:hover td { background: var(--surface-hover); }
+    tr.selected td { background: rgba(59, 130, 246, 0.08); }
+
+    /* Split View / Drawer for Job Detail */
+    .split-view {
+      display: flex;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+    }
+    .main-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .detail-drawer {
+      width: 580px;
+      background: #0d1322;
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.4);
+    }
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .drawer-body {
+      padding: 20px;
+      flex: 1;
+    }
+
+    /* Tabs inside Drawer / Cards */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+      background: rgba(0,0,0,0.2);
+      padding: 4px 4px 0 4px;
+      border-radius: 6px 6px 0 0;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      border-radius: 4px 4px 0 0;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent-text);
+      border-bottom-color: var(--accent);
+      background: var(--surface);
+    }
+
+    /* Form & Input Elements */
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea.form-control {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* Interaction Flow Visualization Diagram */
+    .flow-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      position: relative;
+    }
+    .flow-node::after {
+      content: "↓";
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--accent-text);
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .flow-node:last-child::after { display: none; }
+
+    /* Stat Box */
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      width: 680px;
+      max-width: 90vw;
+      max-height: 85vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0d1322;
+    }
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: #0d1322;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .callout-warning {
+      border-left-color: var(--warning);
+      background: rgba(245, 158, 11, 0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="brand">
+      <div class="brand-title">
+        <span>SEEKER</span>
+        <span class="badge-ver">v2026.11</span>
+      </div>
+      <span class="badge badge-verified" title="CLAUDE.md Guardrails Enforced">TRUTH GATED</span>
+    </div>
+
+    <!-- Multi-profile switcher -->
+    <div class="profile-selector">
+      <label>Active Candidate Profile</label>
+      <select class="profile-select" id="profileSelect" onchange="switchProfile(this.value)">
+        <option value="danny">Danny (Software Engineering)</option>
+        <option value="friend">Friend (Creative / Marketing)</option>
+      </select>
+    </div>
+
+    <nav>
+      <div class="nav-section">
+        <div class="nav-section-title">Job Search Pipeline</div>
+        <a class="nav-item active" onclick="showView('triageView', this)">
+          <span>🎯 Scored Roles & Triage</span>
+          <span class="count-pill">18</span>
+        </a>
+        <a class="nav-item" onclick="showView('gradView', this)">
+          <span>🎓 Programs & Intakes (D1)</span>
+          <span class="count-pill">4</span>
+        </a>
+        <a class="nav-item" onclick="showView('outreachView', this)">
+          <span>✉️ Relationships & Network</span>
+          <span class="count-pill">6</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Learning & Evidence Hub</div>
+        <a class="nav-item" onclick="showView('rejectionsView', this)">
+          <span>📉 Rejection Patterns (L1)</span>
+          <span class="count-pill">3</span>
+        </a>
+        <a class="nav-item" onclick="showView('skillsEvidenceView', this)">
+          <span>🗺️ Skills-to-Evidence (L3)</span>
+          <span class="count-pill">5 Gaps</span>
+        </a>
+        <a class="nav-item" onclick="showView('debriefView', this)">
+          <span>🎤 Interview Debriefs (L4)</span>
+          <span class="count-pill">2</span>
+        </a>
+        <a class="nav-item" onclick="showView('portfolioView', this)">
+          <span>💡 Portfolio Suggester (L6)</span>
+          <span class="count-pill">2 Recs</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Health & Ops</div>
+        <a class="nav-item" onclick="showView('velocityView', this)">
+          <span>📊 Velocity & Health (L2)</span>
+        </a>
+        <a class="nav-item" onclick="showView('specView', this)">
+          <span>⚡ Feature Interaction Map</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>Zero Unverified Claims Policy</div>
+      <div style="font-size: 11px; margin-top: 4px; color: var(--text-dim);">Append-Only Submission Ledger</div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main>
+    <!-- Header -->
+    <header>
+      <div class="header-title" id="headerTitle">
+        <span>Scored Roles & Discovery Feed</span>
+        <span class="badge badge-accent">18 Active Opportunities</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openInteractionModal()">
+          🔍 Cross-Feature Data Flow
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="openQualityCheckModal()">
+          🛡️ Run Pre-Send Quality Check (L7)
+        </button>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- VIEW 1: SCORED ROLES & TRIAGE (DEFAULT) -->
+      <div class="split-view view-panel active" id="triageView">
+        <div class="main-feed">
+
+          <div class="guardrail-banner">
+            <div><strong>CLAUDE.md Guardrails Active:</strong> Every resume point and outreach claim is strictly validated against <code>USER.md</code>. Personal projects are never rendered as paid employment. Autopilot only runs under explicit policy gates.</div>
+          </div>
+
+          <!-- Filters Bar -->
+          <div style="display: flex; gap: 12px; margin-bottom: 16px; align-items: center; flex-wrap: wrap;">
+            <input type="text" class="form-control" style="width: 220px;" placeholder="Filter by title, stack, company...">
+            <select class="form-control" style="width: 150px;">
+              <option>All Match Scores</option>
+              <option>Score >= 80%</option>
+              <option>Score >= 60%</option>
+            </select>
+            <select class="form-control" style="width: 160px;">
+              <option>Eligibility: All (D2)</option>
+              <option>Confirmed Eligible</option>
+              <option>Work Rights Unknown</option>
+            </select>
+            <span style="font-size: 12px; color: var(--text-muted); margin-left: auto;">
+              Showing 18 roles (3 filtered by hard remote constraint)
+            </span>
+          </div>
+
+          <!-- Job Table -->
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Score</th>
+                  <th>Role & Company</th>
+                  <th>Eligibility & Rights (D2)</th>
+                  <th>Liveness & Repost (D3, D4)</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="selected" onclick="selectRole('senior-fullstack')">
+                  <td>
+                    <span class="badge badge-verified" style="font-size: 13px;">88%</span>
+                  </td>
+                  <td>
+                    <strong style="color: #fff; display: block;">Senior Full Stack Engineer</strong>
+                    <span style="color: var(--text-muted); font-size: 12px;">Canva • Sydney, NSW (Hybrid)</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-verified">AU Citizen / PR Required</span>
+                    <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Matches SOT Block #12</div>
+                  </td>
+                  <td>
+                    <span class="badge badge-accent">First seen 2h ago</span>
+                    <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Source: SEEK (Live)</div>
+                  </td>
+                  <td><span class="badge badge-accent">Review Pack</span></td>
+                  <td><button class="btn btn-secondary btn-sm">Inspect</button></td>
+                </tr>
+
+                <tr onclick="selectRole('tech-lead')">
+                  <td>
+                    <span class="badge badge-verified" style="font-size: 13px;">82%</span>
+                  </td>
+                  <td>
+                    <strong style="color: #fff; display: block;">Tech Lead — React & Node.js</strong>
+                    <span style="color: var(--text-muted); font-size: 12px;">SafetyCulture • Sydney, NSW</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-verified">Verified Match</span>
+                    <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Salary Floor Met ($160k+)</div>
+                  </td>
+                  <td>
+                    <span class="badge badge-guessed">Repost Cue (D4)</span>
+                    <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Seen 14d ago on Jora</div>
+                  </td>
+                  <td><span class="badge badge-purple">Interview Stage</span></td>
+                  <td><button class="btn btn-secondary btn-sm">Inspect</button></td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <span class="badge badge-guessed" style="font-size: 13px;">64%</span>
+                  </td>
+                  <td>
+                    <strong style="color: #fff; display: block;">Backend Systems Engineer</strong>
+                    <span style="color: var(--text-muted); font-size: 12px;">Atlassian • Remote (AU)</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-unknown">Work Rights: Unknown</span>
+                    <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Security Clearance unclear</div>
+                  </td>
+                  <td>
+                    <span class="badge badge-unknown">Liveness Unchecked</span>
+                  </td>
+                  <td><span class="badge badge-unknown">New Intake</span></td>
+                  <td><button class="btn btn-secondary btn-sm">Inspect</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Feature Footnotes -->
+          <div style="margin-top: 20px;" class="grid-3">
+            <div class="stat-box">
+              <div class="stat-value">D2 Filter</div>
+              <div class="stat-label">Explicit Pass/Fail/Unknown • No Silent Drops</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value">D4 Reposts</div>
+              <div class="stat-label">Factual History • Never Labels "Ghost Job"</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value">T5 Bulk Triage</div>
+              <div class="stat-label">Operator Confirmed • No Bulk Auto-Apply</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT DRAWER: ROLE INSPECTOR & MULTI-FEATURE PANELS -->
+        <div class="detail-drawer">
+          <div class="drawer-header">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <span class="badge badge-verified">Match Score 88%</span>
+                <h3 style="color: #fff; font-size: 16px; margin-top: 4px;">Senior Full Stack Engineer</h3>
+                <div style="font-size: 12px; color: var(--text-muted);">Canva • Sydney, NSW</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openQualityCheckModal()">
+                Prepare Send (L7)
+              </button>
+            </div>
+          </div>
+
+          <div class="drawer-body">
+            <!-- Feature Tabs inside Drawer -->
+            <div class="tab-bar">
+              <button class="tab-btn active" onclick="switchDrawerTab('tab-pack', this)">Doc Pack & Sot</button>
+              <button class="tab-btn" onclick="switchDrawerTab('tab-prep', this)">Prep Pack (I1, I2)</button>
+              <button class="tab-btn" onclick="switchDrawerTab('tab-network', this)">Referrals (L5, R1)</button>
+              <button class="tab-btn" onclick="switchDrawerTab('tab-safety', this)">Scam Check (T1)</button>
+            </div>
+
+            <!-- TAB 1: Doc Pack & SOT Mapping -->
+            <div id="tab-pack">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">📄 Tailored Resume & SOT Evidence</div>
+                  <span class="badge badge-verified">100% Verified Claims</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                  Every bullet point below maps directly to an append-only block in <code>USER.md</code>.
+                </div>
+                <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; font-family: var(--font-mono); font-size: 12px;">
+                  <div style="color: var(--success-text); margin-bottom: 6px;">
+                    [SOT Block #12] Architected high-throughput microservices handling 10k req/sec...
+                  </div>
+                  <div style="color: var(--success-text);">
+                    [SOT Block #15] Led frontend migration to React 19 and WebAssembly...
+                  </div>
+                </div>
+              </div>
+
+              <!-- L7 Quality Check Teaser -->
+              <div class="card" style="border-color: var(--accent);">
+                <div class="card-header">
+                  <div class="card-title">🛡️ L7 Pre-Send Quality Summary</div>
+                  <span class="badge badge-accent">Ready for Review</span>
+                </div>
+                <div style="font-size: 13px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span>SOT Block Staleness:</span>
+                    <strong>12 days ago (Fresh)</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span>Required Skill Coverage:</span>
+                    <strong style="color: var(--success-text);">4/4 Verified</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span>Missing Answers Risk:</span>
+                    <strong style="color: var(--success-text);">0 Unanswered</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: Prep Pack & Mock Interview (I1, I2, I4) -->
+            <div id="tab-prep" style="display: none;">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🎯 Interview & Assessment Pack (I1)</div>
+                  <span class="badge badge-purple">Confirmed Interview</span>
+                </div>
+                <div class="callout">
+                  <strong>Employer Notes:</strong> Technical System Design Round (45 mins) via Google Meet.
+                </div>
+                <div class="form-group">
+                  <label>Private Scratchpad & Talking Points</label>
+                  <textarea class="form-control" placeholder="Write interview prep notes here (saved locally per profile)..."></textarea>
+                </div>
+              </div>
+
+              <!-- Mock Practice (I2) -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🎤 Practice Questions (I2)</div>
+                  <span class="badge badge-unknown">Practice Prompt Only</span>
+                </div>
+                <div style="font-size: 13px; margin-bottom: 10px;">
+                  <strong>Q1:</strong> "Describe a time you optimized a slow GraphQL query in production."
+                </div>
+                <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 12px;">
+                  Source: Generated from job requirement <i>"GraphQL Performance Tuning"</i>.
+                </div>
+                <button class="btn btn-secondary btn-sm">Record / Draft Practice Answer</button>
+              </div>
+
+              <!-- Private Adjustment Support (I4) -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">♿ Private Adjustment Support (I4)</div>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                  Need workplace accommodations or JobAccess guidance? Draft a private request below. Never disclosed without explicit send.
+                </p>
+                <button class="btn btn-secondary btn-sm">Draft Accommodation Request</button>
+              </div>
+            </div>
+
+            <!-- TAB 3: Referral & Relationships (L5, R1, R2, R3) -->
+            <div id="tab-network" style="display: none;">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🤝 Referral Request Assistant (L5)</div>
+                  <span class="badge badge-verified">1 Connection Found</span>
+                </div>
+                <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 6px; margin-bottom: 12px;">
+                  <strong style="color: #fff;">Alex Chen</strong> • Senior Staff Engineer at Canva
+                  <div style="font-size: 11px; color: var(--text-muted);">Source: Network CSV (Email Column Omitted)</div>
+                </div>
+                <div class="callout callout-warning" style="font-size: 12px;">
+                  Draft below cites only verified SOT blocks. Copy and send via your own LinkedIn / Messaging channel.
+                </div>
+                <div class="form-group">
+                  <label>Drafted Referral Message (Copy-Only)</label>
+                  <textarea class="form-control" readonly style="font-size: 12px; font-family: var(--font-mono);">Hi Alex, I saw Canva is hiring for a Senior Full Stack Engineer. Given my background building 10k req/sec microservices (SOT #12), I'd love to chat if you're open to referring me! No stress either way.</textarea>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="alert('Copied to clipboard!')">Copy Draft</button>
+              </div>
+
+              <!-- Hunter Contact Certainty (R1) -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🔎 Hiring Contact Discovery (R1)</div>
+                  <span class="badge badge-guessed">Constructed Guess</span>
+                </div>
+                <div style="font-size: 13px;">
+                  <strong>Proposed Contact:</strong> Sarah Jenkins (Engineering Manager)
+                  <div style="font-size: 11px; color: var(--warning-text); margin-top: 4px;">
+                    ⚠️ Derived from domain pattern ({first}.{last}@canva.com). Not verified by SMTP probe.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: Scam Safety Check (T1) -->
+            <div id="tab-safety" style="display: none;">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">🛡️ Job-Scam Safety Review (T1)</div>
+                  <span class="badge badge-verified">No Red Flags Detected</span>
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+                  <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <span style="color: var(--success-text);">✓</span>
+                    <span>No upfront payment or equipment buying requests.</span>
+                  </div>
+                  <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <span style="color: var(--success-text);">✓</span>
+                    <span>Official Canva company domain verified.</span>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <span style="color: var(--success-text);">✓</span>
+                    <span>Standard interviewing process described.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: GRADUATE & INTAKE PROGRAMMES (D1) -->
+      <div class="view-panel" id="gradView">
+        <div class="card-header">
+          <div>
+            <h2 style="color: #fff;">Graduate Programmes & Intake Explorer (D1)</h2>
+            <div class="card-subtitle">Source-verified opening/closing dates, work rights & eligibility criteria.</div>
+          </div>
+          <button class="btn btn-primary btn-sm">+ Add Program Intake</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Atlassian Graduate Engineering Intake 2027</div>
+              <span class="badge badge-verified">Published Dates</span>
+            </div>
+            <div style="font-size: 13px; margin-bottom: 12px; color: var(--text-muted);">
+              <div><strong>Applications Open:</strong> 1 March 2027 (AEST)</div>
+              <div><strong>Closing Date:</strong> 15 April 2027</div>
+              <div><strong>Work Rights:</strong> AU/NZ Citizens & Permanent Residents</div>
+            </div>
+            <div class="callout" style="font-size: 12px;">
+              <strong>Provenance:</strong> Scraped from Prosple & official Atlassian Careers page on 2 Nov 2026.
+            </div>
+            <button class="btn btn-secondary btn-sm">Set Reminders (C2)</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Canva Product Design Graduate Program</div>
+              <span class="badge badge-unknown">Dates Unknown</span>
+            </div>
+            <div style="font-size: 13px; margin-bottom: 12px; color: var(--text-muted);">
+              <div><strong>Applications Open:</strong> Unconfirmed</div>
+              <div><strong>Closing Date:</strong> Unknown</div>
+              <div><strong>Work Rights:</strong> Flexible (Sponsorship available)</div>
+            </div>
+            <div class="callout callout-warning" style="font-size: 12px;">
+              Dates not published on official site. Displaying as Unknown without guess.
+            </div>
+            <button class="btn btn-secondary btn-sm">Watch Listing</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: REJECTION PATTERN ANALYSIS (L1) -->
+      <div class="view-panel" id="rejectionsView">
+        <div class="card-header">
+          <div>
+            <h2 style="color: #fff;">Structured Rejection Feedback & Pattern Analysis (L1)</h2>
+            <div class="card-subtitle">Extract insights from actual employer feedback without making assumptions.</div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 20px;">
+          <div class="stat-box">
+            <div class="stat-value" style="color: var(--danger-text);">3</div>
+            <div class="stat-label">Logged Rejections</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">System Design</div>
+            <div class="stat-label">Top Feedback Theme</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">L6 Project</div>
+            <div class="stat-label">Suggested Remedy</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Employer Feedback History</div>
+            <span class="badge badge-verified">Quoted Verbatim</span>
+          </div>
+          
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Role & Date</th>
+                  <th>Employer Stated Reason (Quoted)</th>
+                  <th>Categorized Theme</th>
+                  <th>Actionable Remedy (L3 / L6)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Senior Backend Dev</strong>
+                    <div style="font-size: 11px; color: var(--text-dim);">Xero • 28 Oct 2026</div>
+                  </td>
+                  <td><i>"Strong coding skills, but we were looking for deeper hands-on experience with distributed consensus & Raft."</i></td>
+                  <td><span class="badge badge-danger">Technical Depth</span></td>
+                  <td><a onclick="showView('portfolioView')" style="color: var(--accent-text); cursor: pointer;">Build Raft Consensus Simulator (L6)</a></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Staff Engineer</strong>
+                    <div style="font-size: 11px; color: var(--text-dim);">Employment Hero • 14 Oct 2026</div>
+                  </td>
+                  <td><i>"Decided to proceed with an internal candidate."</i></td>
+                  <td><span class="badge badge-unknown">Internal Shift</span></td>
+                  <td><span style="color: var(--text-dim);">No action needed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: SKILLS TO EVIDENCE MAPPING (L3) -->
+      <div class="view-panel" id="skillsEvidenceView">
+        <div class="card-header">
+          <div>
+            <h2 style="color: #fff;">Skills-to-Evidence Mapping & Gap Prioritisation (L3)</h2>
+            <div class="card-subtitle">Maps target role requirements against verified SOT blocks to identify missing evidence.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recurring Requirement Gaps Across Scored Roles</div>
+            <span class="badge badge-accent">5 Roles Analyzed</span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Target Skill / Requirement</th>
+                  <th>Gap Frequency</th>
+                  <th>Current SOT Status</th>
+                  <th>Suggested Evidence Path (L6)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Distributed Consensus / Raft</strong></td>
+                  <td>Appears in 4 high-fit roles</td>
+                  <td><span class="badge badge-danger">0 Verified Blocks</span></td>
+                  <td>Build 8h Distributed KV Store Project</td>
+                </tr>
+                <tr>
+                  <td><strong>Kubernetes Operator Development</strong></td>
+                  <td>Appears in 3 high-fit roles</td>
+                  <td><span class="badge badge-guessed">Partial (Docker only)</span></td>
+                  <td>Complete Cloud Native Lab Simulation</td>
+                </tr>
+                <tr>
+                  <td><strong>React 19 Server Components</strong></td>
+                  <td>Appears in 5 high-fit roles</td>
+                  <td><span class="badge badge-verified">2 Verified Blocks</span></td>
+                  <td><span style="color: var(--success-text);">✓ Covered in SOT #15</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 5: INTERVIEW DEBRIEF CAPTURE (L4) -->
+      <div class="view-panel" id="debriefView">
+        <div class="card-header">
+          <div>
+            <h2 style="color: #fff;">Interview Debrief Capture & Performance Patterns (L4)</h2>
+            <div class="card-subtitle">Private post-interview reflection to continuously refine answer performance.</div>
+          </div>
+          <button class="btn btn-primary btn-sm">+ Log New Debrief</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Canva — System Design Round</div>
+              <span class="badge badge-verified">Logged 4 Nov 2026</span>
+            </div>
+            <div style="font-size: 13px; line-height: 1.6;">
+              <div style="margin-bottom: 8px;"><strong>Questions Asked:</strong> Design a real-time collaborative whiteboarding service.</div>
+              <div style="margin-bottom: 8px; color: var(--success-text);"><strong>What Went Well:</strong> Clear explanation of WebSocket state sync and operational transformation.</div>
+              <div style="margin-bottom: 8px; color: var(--danger-text);"><strong>To Improve:</strong> Stammered on cache invalidation strategy for multi-region nodes.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recurring Performance Patterns</div>
+              <span class="badge badge-purple">2 Debriefs Sampled</span>
+            </div>
+            <div style="font-size: 13px; line-height: 1.6;">
+              <div class="callout callout-warning">
+                <strong>Recurring Focus Area:</strong> Multi-region cache invalidation came up in 2 out of 2 tech debriefs.
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="showView('skillsEvidenceView')">Link to Evidence Building</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 6: PORTFOLIO PROJECT SUGGESTER (L6) -->
+      <div class="view-panel" id="portfolioView">
+        <div class="card-header">
+          <div>
+            <h2 style="color: #fff;">Portfolio Project Suggester & Evidence Planning (L6)</h2>
+            <div class="card-subtitle">Concrete project ideas to close multiple requirement gaps simultaneously.</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="border-color: var(--accent);">
+            <div class="card-header">
+              <div class="card-title">💡 Distributed Raft KV Store & Consensus Visualizer</div>
+              <span class="badge badge-accent">Closes 2 Gaps</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+              Build a lightweight Go/TypeScript raft consensus node visualizer with web dashboard.
+            </p>
+            <div style="font-size: 12px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; margin-bottom: 12px;">
+              <div>• <strong>Estimated Time:</strong> 16–24 hours</div>
+              <div>• <strong>Target Skills Closed:</strong> Distributed Systems, Raft Protocol, Go</div>
+              <div>• <strong>Evidence Category:</strong> Personal Project (Never rendered as employment)</div>
+            </div>
+            <button class="btn btn-primary btn-sm">Accept Project & Track Progress</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💡 Kubernetes Custom Resource Operator</div>
+              <span class="badge badge-secondary">Closes 1 Gap</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+              Write a CRD operator in Go to manage ephemeral preview databases.
+            </p>
+            <div style="font-size: 12px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; margin-bottom: 12px;">
+              <div>• <strong>Estimated Time:</strong> 10–12 hours</div>
+              <div>• <strong>Target Skills Closed:</strong> K8s Operator SDK, Controller Runtime</div>
+            </div>
+            <button class="btn btn-secondary btn-sm">Defer Project</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 7: VELOCITY & HEALTH CHECK (L2) -->
+      <div class="view-panel" id="velocityView">
+        <div class="card-header">
+          <div>
+            <h2 style="color: #fff;">Application Velocity & Engagement Health Check (L2)</h2>
+            <div class="card-subtitle">Metrics with exact denominators and search sustainability tracking.</div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom: 20px;">
+          <div class="stat-box">
+            <div class="stat-value">6</div>
+            <div class="stat-label">Applications Sent (This Month)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">33.3%</div>
+            <div class="stat-label">Interview Conversion (2/6)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">42 mins</div>
+            <div class="stat-label">Avg Time Per Pack</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" style="color: var(--success-text);">100%</div>
+            <div class="stat-label">Ledger Consistency</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Pipeline Health & Bottleneck Warnings</div>
+            <span class="badge badge-verified">Factual Analysis</span>
+          </div>
+          <div class="callout">
+            <strong>Healthy Pipeline:</strong> Conversion rate is above average. Zero unverified claims flagged in submission audit.
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 8: FEATURE INTERACTION MAP & SPEC -->
+      <div class="view-panel" id="specView">
+        <div class="card-header">
+          <div>
+            <h2 style="color: #fff;">System Architecture & Cross-Feature Interaction Snapshot</h2>
+            <div class="card-subtitle">How discovery, intelligence, learning, and safety features exchange data safely.</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="color: #fff; margin-bottom: 12px;">Data Provenance Hierarchy</h3>
+            <div class="flow-node" style="margin-bottom: 16px;">
+              <strong>1. Source of Truth (`USER.md`)</strong>
+              <div style="font-size: 12px; color: var(--text-muted);">Immutable evidence blocks. Only user edits this.</div>
+            </div>
+            <div class="flow-node" style="margin-bottom: 16px;">
+              <strong>2. Requirement Gap Analysis (L3)</strong>
+              <div style="font-size: 12px; color: var(--text-muted);">Compares Job Requirements vs SOT blocks. Outputs missing gaps.</div>
+            </div>
+            <div class="flow-node" style="margin-bottom: 16px;">
+              <strong>3. Portfolio Suggester (L6) & Rejection Learning (L1)</strong>
+              <div style="font-size: 12px; color: var(--text-muted);">Suggests 8-40h projects to close missing gaps.</div>
+            </div>
+            <div class="flow-node">
+              <strong>4. Pre-Send Quality Check (L7)</strong>
+              <div style="font-size: 12px; color: var(--text-muted);">Validates complete application before sending to submission ledger.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="color: #fff; margin-bottom: 12px;">Non-Negotiable Isolation Contracts</h3>
+            <ul style="font-size: 13px; color: var(--text-muted); line-height: 1.8; padding-left: 16px;">
+              <li><strong>Multi-Profile Isolation:</strong> <code>danny</code> and <code>friend</code> profiles remain completely separated in storage and runtime.</li>
+              <li><strong>Network Import Guardrail:</strong> LinkedIn CSV email columns are strictly dropped before storage and never sent to any LLM.</li>
+              <li><strong>Submission Ledger:</strong> Append-only. Never rewritten or fabricated.</li>
+              <li><strong>Explicit Action Policy:</strong> No feature auto-applies or auto-sends messages without human approval.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL: L7 PRE-SEND QUALITY CHECK (INTERACTIVE) -->
+  <div class="modal-overlay" id="qualityModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 18px;">🛡️</span>
+          <strong style="color: #fff; font-size: 15px;">L7 Pre-Send Application Quality Check</strong>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="closeQualityCheckModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="callout" style="margin-bottom: 20px;">
+          <strong>Informational Quality Audit for:</strong> Senior Full Stack Engineer at Canva
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+            <div>
+              <strong>Résumé & SOT Staleness</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Days since last verified block update</div>
+            </div>
+            <span class="badge badge-verified">12 Days Ago (Fresh)</span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+            <div>
+              <strong>Required Skill Coverage</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Evidence strength per job requirement</div>
+            </div>
+            <span class="badge badge-verified">4/4 Required Skills Verified</span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+            <div>
+              <strong>Guardrail Compliance Audit</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Checks for unverified claims or title inflation</div>
+            </div>
+            <span class="badge badge-verified">0 Unverified Claims</span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+            <div>
+              <strong>Job Scam & Safety Flag (T1)</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Upfront fee or suspicious domain check</div>
+            </div>
+            <span class="badge badge-verified">Passed Safety Review</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeQualityCheckModal()">Defer & Edit Pack</button>
+        <button class="btn btn-primary" onclick="confirmSendAction()">Authorize Send & Write to Ledger</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CROSS-FEATURE INTERACTION -->
+  <div class="modal-overlay" id="interactionModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong style="color: #fff; font-size: 15px;">🔍 Detailed Snapshot: How Features Interact</strong>
+        <button class="btn btn-secondary btn-sm" onclick="closeInteractionModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size: 13px; line-height: 1.7; color: var(--text-muted);">
+          <p style="margin-bottom: 12px;"><strong style="color: #fff;">1. Discovery (D1-D6) → Scoring Pipeline:</strong> Scraped or clipped job roles are checked against eligibility rules (D2) and deduplicated (D4). Passing roles enter the evidence-backed scoring engine.</p>
+          <p style="margin-bottom: 12px;"><strong style="color: #fff;">2. Scoring → Gap Analysis (L3) & Portfolio Suggester (L6):</strong> Missing requirements in high-scoring roles automatically generate entries in the Skills-to-Evidence map (L3). L6 aggregates recurring gaps across roles to propose 8-40h portfolio projects.</p>
+          <p style="margin-bottom: 12px;"><strong style="color: #fff;">3. Referral Assistant (L5) & Network (R1-R3):</strong> Network CSV contacts are cross-referenced with target employers without uploading emails to LLMs. Referral drafts (L5) reference only verified SOT blocks.</p>
+          <p style="margin-bottom: 12px;"><strong style="color: #fff;">4. Post-Interview Debrief (L4) → Rejection Analysis (L1):</strong> Interview experience notes (L4) and quoted employer rejection feedback (L1) feed back into performance pattern analysis, highlighting areas for prep refinement.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeInteractionModal()">Close Snapshot</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showView(viewId, navEl) {
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+
+      if (navEl) {
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        navEl.classList.add('active');
+      }
+
+      const titles = {
+        'triageView': 'Scored Roles & Discovery Feed',
+        'gradView': 'Graduate Programmes & Intake Explorer (D1)',
+        'outreachView': 'Relationships & Network Workspace (R1, R2, R3)',
+        'rejectionsView': 'Structured Rejection Pattern Analysis (L1)',
+        'skillsEvidenceView': 'Skills-to-Evidence Mapping & Gap Prioritization (L3)',
+        'debriefView': 'Interview Debrief Capture & Performance Patterns (L4)',
+        'portfolioView': 'Portfolio Project Suggester & Evidence Planning (L6)',
+        'velocityView': 'Application Velocity & Health Check (L2)',
+        'specView': 'System Architecture & Feature Interaction Map'
+      };
+
+      if (titles[viewId]) {
+        document.getElementById('headerTitle').querySelector('span').innerText = titles[viewId];
+      }
+    }
+
+    function switchDrawerTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-bar .tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      document.getElementById('tab-pack').style.display = 'none';
+      document.getElementById('tab-prep').style.display = 'none';
+      document.getElementById('tab-network').style.display = 'none';
+      document.getElementById('tab-safety').style.display = 'none';
+
+      document.getElementById(tabId).style.display = 'block';
+    }
+
+    function selectRole(roleId) {
+      // Highlights selected row in table
+    }
+
+    function switchProfile(profile) {
+      alert('Switched active profile context to: ' + profile.toUpperCase() + '. Storage and SOT isolated via resolveDirs().');
+    }
+
+    function openQualityCheckModal() {
+      document.getElementById('qualityModal').classList.add('open');
+    }
+    function closeQualityCheckModal() {
+      document.getElementById('qualityModal').classList.remove('open');
+    }
+
+    function openInteractionModal() {
+      document.getElementById('interactionModal').classList.add('open');
+    }
+    function closeInteractionModal() {
+      document.getElementById('interactionModal').classList.remove('open');
+    }
+
+    function confirmSendAction() {
+      alert('Application authorized! Recorded to append-only submission-ledger.json.');
+      closeQualityCheckModal();
+    }
+  </script>
+</body>
+</html>

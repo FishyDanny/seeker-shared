@@ -1,0 +1,45 @@
+# When the mailbox is read.
+#
+# Four times a day, and earlier than the daily pipeline. The apply cycle reads
+# it too, at 13:00, 16:00, 19:00 and 22:00 (scripts/pi-apply-cycle.sh).
+#
+# 07:15 puts the night's replies on screen before the working day: Australian
+# employers and their ATS platforms send overnight and early morning, and a
+# rejection or an assessment invitation with a deadline is worth seeing at
+# breakfast rather than the following morning. 17:15 catches the working day's
+# mail, which is where interview invitations actually arrive.
+#
+# 10:00 and 16:00 were added on 15 October 2026 at Danny's request: an hour
+# after offices open, and before they close. One employer's phone-screen
+# invitation arrived at 05:52 that morning, the 07:15 scan failed on one refused
+# connection, and nothing read the mailbox again until the afternoon. The 16:00
+# scan and the 16:00 apply cycle's own mailbox step may overlap; the second to
+# finish writes the same signals again, atomically, and nothing is lost.
+#
+# Cheap enough that four times is not a real cost. The deterministic pre-filter drops
+# roughly nine messages in ten before anything is read over the network, and only
+# what survives reaches a model at a few hundred tokens each.
+#
+# No RandomizedDelaySec. seeker-daily.timer randomises because it walks job
+# boards and apply wizards, where a fixed schedule is a signature in somebody
+# else's request log. This reads the operator's own mailbox over IMAP with their
+# own credentials; there is nobody to look like a robot to, and a predictable
+# time is more useful.
+#
+# Persistent so a scan missed while the Pi was off runs once on the next boot
+# rather than being skipped until the following slot.
+
+[Unit]
+Description=Read the Seeker mailbox four times a day
+Documentation=file:/home/pi/seeker/docs/email-signals.md
+
+[Timer]
+OnCalendar=*-*-* 07:15
+OnCalendar=*-*-* 10:00
+OnCalendar=*-*-* 16:00
+OnCalendar=*-*-* 17:15
+Persistent=true
+Unit=seeker-email-scan.service
+
+[Install]
+WantedBy=timers.target

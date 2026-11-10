@@ -1,0 +1,144 @@
+# Every check that can run without somebody's private data.
+#
+# Before this, all of them were checks somebody remembered to run. The sharpest
+# argument for automating them is the deploy-tar test: it was written to prove
+# that a failed transfer cannot destroy profiles/ on the Pi, and for a while it
+# passed against an EMPTY archive, because GNU tar on Windows read "C:/..." as
+# host:path and two exclusion assertions were vacuously true. A green run said
+# the protection held while the test was testing nothing. That was caught by
+# reading it, not by running it — but it could only be caught at all because
+# somebody ran it on both platforms, which is what this now does every push.
+#
+# ## What is deliberately absent
+#
+# `npm run validate` does not run here. It reads sync/, which is not in the
+# repository and is somebody's private record. It belongs on the hosts, where it
+# already runs nightly. A CI job that needed that data would be a CI job that
+# needed a copy of it.
+#
+# No secrets are used by any job, which is what keeps this simple and is worth
+# preserving.
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  typecheck:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install server
+        working-directory: server
+        run: npm ci
+
+      - name: Install pipeline
+        working-directory: pipeline
+        # The pipeline depends on Playwright. Its browsers are a several-hundred
+        # megabyte download and nothing here launches one, so only the package is
+        # installed and the browsers deliberately are not.
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Install dashboard
+        working-directory: dashboard
+        run: npm ci
+
+      - name: Typecheck the server
+        working-directory: server
+        run: npx tsc -p tsconfig.json --noEmit
+
+      - name: Typecheck the pipeline
+        working-directory: pipeline
+        run: npx tsc -p tsconfig.json --noEmit
+
+      - name: Build the dashboard
+        working-directory: dashboard
+        # `npm run build` is `tsc -b && vite build`, so this typechecks it too.
+        run: npm run build
+
+      # Pure unit tests over the pipeline's own logic. No profile, no sync
+      # directory, no network: the restricted-role detector is a function from a
+      # string to a finding, and its assertions are text taken from real ads.
+      - name: Pipeline unit tests
+        working-directory: pipeline
+        run: npm test
+
+      - name: Dashboard unit tests
+        working-directory: dashboard
+        run: npm test
+
+  smoke:
+    name: Auth and MCP smoke
+    runs-on: ubuntu-latest
+
+    # A throwaway Postgres, so the dual-read comparison's integration half runs
+    # here rather than being skipped everywhere. It is the check that the
+    # comparison can actually detect a disagreement, and a comparison nobody has
+    # watched detect one is the vacuous pass that #37's acceptance criterion --
+    # "a week with disagreements at zero" -- is otherwise wide open to.
+    #
+    # Holds nothing: the suite writes its own scratch profile, asserts against
+    # it, and empties the table afterwards.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: seeker
+          POSTGRES_PASSWORD: seeker
+          POSTGRES_DB: seeker
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U seeker -d seeker"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install server
+        working-directory: server
+        run: npm ci
+
+      # Runs the whole suite against a scratch SEEKER_ROOT, so it needs no
+      # profile, no account file and no secret. The script asserts at the end
+      # that nothing outside its temporary directory was written.
+      - name: Run the smoke suites
+        run: bash scripts/run-smoke.sh
+        env:
+          # Without this the dual-read suite prints a SKIP and covers only its
+          # pure logic. With it, the half that proves a disagreement is actually
+          # caught runs on every push.
+          SEEKER_DUALREAD_TEST_URL: postgres://seeker:seeker@127.0.0.1:5433/seeker
+
+  deploy-tar:
+    name: Deploy transfer safety
+    # Both platforms, and that is the point. The bug this test exists to catch
+    # was platform-specific: on Windows, GNU tar parsed a "C:/..." path as
+    # host:path, produced nothing, and every "X is not in the archive" assertion
+    # passed over an empty listing. A Linux-only run would have missed it
+    # entirely and reported the protection as verified.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the transfer cannot destroy profiles
+        shell: bash
+        run: bash scripts/test-deploy-tar.sh

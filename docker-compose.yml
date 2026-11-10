@@ -1,0 +1,583 @@
+# Seeker on seeker-host.
+#
+# Its own compose project rather than a service inside another stack on the
+# same box: a `build:` context pointing at a sibling directory would tie the two
+# together. Nothing else depends on it, so it can be restarted alone.
+#
+#   docker compose up -d --build      # deploy or redeploy
+#   docker compose logs -f seeker     # follow
+#
+# Reached at http://seeker-host.local:8082 on the LAN, or over Tailscale.
+
+# The project name, stated rather than taken from the folder.
+#
+# Compose names every volume and network after the project, and without this
+# line the project is the checkout's folder name. On seeker-host that folder is
+# /home/pi/seeker, so the name was already `seeker` and this changes nothing
+# there. On a workstation the checkout is being renamed to
+# "Seeker (Job Search Automation)", which compose would turn into a different
+# project -- and `seeker-pgdata` into a new, empty `<that name>_seeker-pgdata`
+# beside the old one, with nothing on screen to say the data had not moved.
+name: seeker
+
+services:
+  seeker:
+    build:
+      context: .
+      args:
+        # The git SHA deploy-pi.mjs passes, reported by /api/health. Images are
+        # tagged with it too, so the previous one is still there to roll back to:
+        #   SEEKER_VERSION=<old sha> docker compose up -d seeker
+        SEEKER_VERSION: ${SEEKER_VERSION:-dev}
+    image: seeker-app:${SEEKER_VERSION:-1}
+    container_name: seeker
+    restart: unless-stopped
+    # Bounded, so one runaway browser cannot take the Pi down with it.
+    mem_limit: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      # Reachable from the whole LAN. Since 19 August 2026 this server has a
+      # login: every /api path except /api/health and the auth endpoints needs a
+      # session or an access token, and each account sees only the profiles
+      # listed against it.
+      #
+      # That changes what this line costs but does not make it free. Binding the
+      # Tailscale address instead is still the stronger position, and is what
+      # other services on a shared box commonly do:
+      #
+      #     - "100.64.0.10:8082:8082"
+      #
+      # Left as-is because it is the operator's call and gets it wrong in the
+      # direction of locking people out of their own dashboard — and now that
+      # other people have accounts here, that is several people rather than one.
+      - "8082:8082"
+    environment:
+      PORT: "8082"
+      # The name this host reports its runs under. Without it each
+      # `compose run` container reports under a random hostname, keys pile up
+      # in run-status.json, and every old one eventually shows as STALE.
+      SEEKER_HOST: ${SEEKER_HOST:-pi}
+      # Optional, and now largely superseded by the login. Unset, settings
+      # behave like the rest of the API. Set, the four settings mutations
+      # additionally require this value in an x-seeker-token header.
+      # Where this install answers from the outside. Used to build invite links
+      # and as the default in the digest, so both point somewhere a friend can
+      # actually open. Asked for rather than guessed, because this machine also
+      # answers on a tailnet name and a LAN address and a link with the wrong one
+      # looks fine and does not work.
+      SEEKER_PUBLIC_URL: ${SEEKER_PUBLIC_URL:-}
+      SEEKER_DASHBOARD_URL: ${SEEKER_DASHBOARD_URL:-http://localhost:8082/}
+      SEEKER_ADMIN_TOKEN: ${SEEKER_ADMIN_TOKEN:-}
+      # How the daily digest of email signals is delivered. Unset, nothing is
+      # sent: the digests are built, logged in full, and no account's
+      # high-water mark moves.
+      #
+      # **The command has to exist inside THIS container.** That is the whole
+      # trap, and it is worth stating because the obvious value does not work:
+      # `himalaya` is installed in the pipeline image, not this one, and its
+      # config is mounted into the pipeline service, not this one. The digest
+      # runs here because it reads and WRITES config/users.json for the opt-in,
+      # the address and the high-water mark, and that file is read-only in the
+      # pipeline service by design.
+      #
+      # So the two honest options are:
+      #   - a transport that is already here, or one installed into this image
+      #   - adding himalaya to Dockerfile alongside the mount below, which means
+      #     a second copy of a pinned version and checksum. Worth doing
+      #     deliberately, not by accident.
+      #
+      # A missing command is reported as a configuration problem by name rather
+      # than as a failed delivery, and no high-water mark moves, so a wrong value
+      # here costs a log line and never a silently skipped digest.
+      SEEKER_DIGEST_COMMAND: ${SEEKER_DIGEST_COMMAND:-}
+      # The send-only transport, for verification and password reset.
+      #
+      # A key rather than a command, which reverses what mail.ts says about
+      # holding no credential -- see the note there. It reaches the container
+      # from the gitignored .env beside the OPENAI one and is never in an image.
+      #
+      # SEEKER_MAIL_FROM must be an address on a domain verified with the
+      # provider. Until one is, the default shared sender delivers only to the
+      # address that owns the account, and every other recipient is refused with
+      # a message saying so.
+      # Where to send the two model calls when no API key is set.
+      #
+      # Absent means no fallback and the steps refuse exactly as before -- a
+      # host that has never heard of a router must not start posting somebody's
+      # resume to an address that happens to resolve.
+      SEEKER_FALLBACK_AI_URL: ${SEEKER_FALLBACK_AI_URL:-}
+      SEEKER_FALLBACK_AI_MODEL: ${SEEKER_FALLBACK_AI_MODEL:-}
+      # The router's model for scores, letters and whatever the judgement
+      # fallback hands it; empty means SEEKER_FALLBACK_AI_MODEL. The Pi names
+      # the omniroute combo `seeker-judge` (23 October 2026).
+      SEEKER_ROUTER_JUDGE_MODEL: ${SEEKER_ROUTER_JUDGE_MODEL:-}
+      # Danny's Claude subscription, for the Claude CLI this image carries: the
+      # one-year token from `claude setup-token`, which he puts in .env himself.
+      # Seeker never writes, prints or stores it; it reaches the CLI here, in the
+      # environment, and nowhere else. Empty means the CLI is not signed in, and
+      # every call on that route says so (pipeline/src/ai/claude-cli.ts).
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      # The CLI neither updates itself nor reports home. The image pins the
+      # version whose flags were checked, and this container runs for weeks: a
+      # self-update would move the pin unseen. Seeker sets both on every CLI it
+      # spawns as well; here they also hold for a `claude` run by hand.
+      DISABLE_AUTOUPDATER: "1"
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      SEEKER_RESEND_KEY: ${SEEKER_RESEND_KEY:-}
+      SEEKER_MAIL_FROM: ${SEEKER_MAIL_FROM:-}
+      # How anything else leaves this host: password reset codes, and whatever
+      # is added later. Same contract as the digest command -- a program, the
+      # recipient as its single argument, the message on stdin, and no
+      # credential anywhere in this repository. Falls back to the digest command
+      # when unset, so an install that already configured one way to send mail
+      # does not have to configure a second.
+      SEEKER_MAIL_COMMAND: ${SEEKER_MAIL_COMMAND:-}
+      # Whether a stranger who reaches this hostname can create an account.
+      #
+      # Absent means NO, deliberately, and that is the whole reason this is a
+      # variable rather than something the code decides: this port is on the
+      # open internet behind nothing but the Seeker login, so an install that
+      # got public signup by default would be handing accounts to whoever found
+      # the address. Set it to 1 only on a host where that is the intent.
+      #
+      # A registration creates a profile and spawns profile-new.ts, so it is
+      # rate limited per address on spawns rather than on accounts.
+      SEEKER_OPEN_REGISTRATION: ${SEEKER_OPEN_REGISTRATION:-}
+      # How the pipeline container proves it is allowed to record an
+      # authorisation. It is the ONE principal that bypasses profile ownership,
+      # so every request carrying it is logged.
+      #
+      # Both services read the same value from /home/pi/seeker/.env, which
+      # compose loads from its own project directory and which git ignores.
+      # Unset, the app refuses the autopilot's authorisation POST with a 401 and
+      # says so at startup — which is the correct failure, because
+      # apply-authorisations.json is the operator's record of what they approved
+      # and a second writer would drop their decisions silently.
+      #
+      # Generate one with:  openssl rand -hex 32
+      SEEKER_SERVICE_TOKEN: ${SEEKER_SERVICE_TOKEN:-}
+      # Signs the login cookie. Optional: left unset, the app generates one into
+      # config/session-secret on first start and reuses it, which is what a
+      # single-container deploy wants. Set it only to share one secret across
+      # several app containers.
+      SEEKER_SESSION_SECRET: ${SEEKER_SESSION_SECRET:-}
+      # Optional cache. Unset — the default — the app caches in its own process,
+      # which is a working configuration and not a degraded one. Set it to use
+      # the redis service below, which is behind the `cache` compose profile and
+      # is not started by `docker compose up -d`.
+      #
+      # An unreachable Redis costs one connection timeout and then behaves
+      # exactly like having none. Nothing in here is worth keeping.
+      #
+      #   REDIS_URL=redis://redis:6379
+      REDIS_URL: ${REDIS_URL:-}
+      # Same zone as the pipeline container. Both compute "today" for the daily
+      # application cap, and two containers on different clocks disagree about
+      # which day an application belongs to — the dashboard read a ledger as 38
+      # sent today while the pipeline read the same file as zero.
+      TZ: Australia/Sydney
+    volumes:
+      # Pipeline output lives outside the repo on purpose, for the same reason
+      # a database belongs in a named volume: a ./sync bind mount would sit
+      # inside the git repo, one `git clean` away from deletion. This directory
+      # is the only thing here a rebuild cannot reconstruct -- it holds the
+      # operator-owned status overrides, correspondence and notes that no
+      # pipeline step can regenerate.
+      - /home/pi/seeker-data/sync:/app/sync
+      # The three things the settings page writes.
+      #
+      # Baked into the image until 12 August 2026, which was fine while they were
+      # read-only and became silent data loss the moment they were not: a work
+      # right typed into the dashboard would live in the container's filesystem
+      # and vanish at the next `up --build`, with nothing on screen to say it had
+      # gone. They are mounted from the compose project directory, which is where
+      # deploy-pi.mjs already puts them, so the host copy is now the authority
+      # and a rebuild carries it forward.
+      #
+      # `deploy-pi.mjs` no longer overwrites any of the three for the same
+      # reason `sync/` was always excluded — see the notes there.
+      - ./profiles:/app/profiles
+      - ./config:/app/config
+      - ./.env:/app/.env
+      # Built desktop installers, offered on #/download.
+      #
+      # Mounted rather than baked, for the reason the three above are: they are
+      # written on the host by a person, not produced by a build. Baking these in
+      # particular would put 109 MB into the image and rebuild it on every
+      # deploy, and publishing a new version would mean a full image rebuild
+      # rather than copying one file.
+      #
+      # Read-only. The server lists this directory and serves files out of it to
+      # anybody who reaches the port; nothing in Seeker writes here, and there is
+      # deliberately no upload endpoint.
+      #
+      # `:z` is not used and the directory may not exist: `server/src/downloads.ts`
+      # answers an empty list when it is absent, which is the ordinary state of
+      # an install that has never built an installer.
+      - ./downloads:/app/downloads:ro
+    healthcheck:
+      # Node's own fetch rather than curl, which node:22-slim does not ship.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8082/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      # `default` has to be spelled out once any network is named, or this
+      # service drops off it. `seeker-host` is a shared external network other
+      # services on the box can sit on, so they can reach this by name.
+      - default
+      - seeker-host
+      # The local model router, which publishes its port on loopback only -- so
+      # the bridge gateway cannot reach it and joining its network by name is
+      # the only way in. Declared here rather than attached by hand, because a
+      # hand-attached network is lost the next time the container is recreated,
+      # and the symptom is the AI quietly going away on a deploy.
+      - omniroute
+
+  # The pipeline. Scrapes boards, scores, renders, plans and drives application
+  # forms — everything the dashboard does not do.
+  #
+  #   docker compose run --rm pipeline npm run --silent scrape -- --profile danny
+  #   docker compose run --rm pipeline npm run --silent apply -- --profile danny --autopilot
+  #
+  # ## Why it is a `run` target and not a service that stays up
+  #
+  # It has no `restart:` policy and sits behind a compose profile, so `docker
+  # compose up -d` does not start it. This is a batch job: it runs, it exits, and
+  # the exit code is the result. A container left running would have to be told
+  # when to work by something inside it, which puts the schedule somewhere no
+  # `systemctl list-timers` would ever show it.
+  #
+  # ## It shares the record and nothing else
+  #
+  # Same bind mount as the app, because there is one record and two writers would
+  # drift — the arrangement `seeker-two-hosts-and-sync` already settled. The
+  # signed-in SEEK session lives inside that mount at sync/<slug>/seek-session.json
+  # and therefore survives a rebuild, which matters: re-creating it needs a person
+  # at a browser, and that is the one thing an unattended host cannot arrange.
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
+    image: seeker-pipeline:${SEEKER_VERSION:-1}
+    profiles: ["batch"]
+    mem_limit: 3g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - /home/pi/seeker-data/sync:/app/sync
+      # Same three as the app service, and they must be the same copies. The
+      # pipeline reads USER.md to score and to fill forms, and reads the policy
+      # to decide what it may send; if it read a baked-in copy while the
+      # dashboard edited a mounted one, a setting would appear to save and change
+      # nothing. Read-only here: the app is the only writer, exactly as it is the
+      # only writer of the operator-owned files under sync/.
+      - ./profiles:/app/profiles:ro
+      - ./config:/app/config:ro
+      # The mailbox credentials for step 9, read-only.
+      #
+      # Mounted rather than baked in, for the reason no password is ever written
+      # into this repository: an image holding a live Gmail app password is a
+      # credential that travels wherever the image does and outlives any decision
+      # to revoke it. The host copy is chmod 600 in a chmod 700 directory, and it
+      # is the only copy.
+      #
+      # The container runs as root, so this lands at root's own home, and the
+      # config's password commands say $HOME rather than an absolute path so the
+      # same file resolves on the host as danny and in here as root.
+      - /home/pi/.config/himalaya:/root/.config/himalaya:ro
+    environment:
+      TZ: Australia/Sydney
+      SEEKER_HOST: ${SEEKER_HOST:-pi}
+      # The nightly backup: where it goes (somewhere that is not the SD card,
+      # mounted below) and the passphrase that encrypts it. Unset, the
+      # archive is written unencrypted beside sync/ and backup.sh says so.
+      SEEKER_BACKUP_DIR: ${SEEKER_BACKUP_DIR:-/app/sync/backups}
+      SEEKER_BACKUP_PASSPHRASE: ${SEEKER_BACKUP_PASSPHRASE:-}
+      # Step 9's classifier. Substituted by compose from /home/pi/seeker/.env,
+      # which compose loads automatically from its own project directory and
+      # which git ignores.
+      #
+      # Passed as a variable rather than mounting the .env file, because
+      # pipeline/src/env.ts lets the real environment win over the file — so the
+      # value arrives by the path that is hardest to get wrong, and a container
+      # started without it fails loudly at requireEnv rather than reading a stale
+      # file somebody forgot was mounted.
+      #
+      # The `:-` default keeps compose from erroring on a host that has no key;
+      # the scan then stops at requireEnv with a message naming where to put it.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # The api-key route's model; empty keeps the default (gpt-4o-mini).
+      SEEKER_OPENAI_MODEL: ${SEEKER_OPENAI_MODEL:-}
+      # Resumes and letters only, when stronger than the scorer's model; empty
+      # means the scorer writes them. The reviewer's model; empty means gpt-5.5.
+      # Both added 12 October 2026 (ai-score.ts, apply/auto-review.ts).
+      SEEKER_WRITER_MODEL: ${SEEKER_WRITER_MODEL:-}
+      SEEKER_REVIEW_MODEL: ${SEEKER_REVIEW_MODEL:-}
+      # The local model router, and this container needs it as much as the app
+      # does.
+      #
+      # It was on `seeker` only. That was right while the router served the two
+      # steps a person triggers from a page -- classifying mail on demand and
+      # drafting blocks from an upload. It stopped being right when scoring and
+      # cover letters could go through it, because those run HERE: the nightly,
+      # the autopilot and every `docker compose run pipeline` are this container.
+      #
+      # The symptom was the one this repository is written against. The AI page
+      # said "the built-in model is doing the work"; the nightly could not reach
+      # it at all, fell back to the keyword scorer, and wrote a full board of
+      # numbers that mean something different from what the page implied.
+      SEEKER_FALLBACK_AI_URL: ${SEEKER_FALLBACK_AI_URL:-}
+      SEEKER_FALLBACK_AI_MODEL: ${SEEKER_FALLBACK_AI_MODEL:-}
+      SEEKER_ROUTER_JUDGE_MODEL: ${SEEKER_ROUTER_JUDGE_MODEL:-}
+      # Danny's Claude subscription, as on the app service: the nightly, the
+      # apply cycles and every `compose run pipeline` answer through the CLI
+      # here for the profiles config/seeker.json lists. The token is his, made
+      # with `claude setup-token`, and stays in .env.
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      # As on the app service: no self-update, no telemetry, for the probes in
+      # docs/claude-cli-route.md as for every CLI Seeker spawns.
+      DISABLE_AUTOUPDATER: "1"
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      # Where the autopilot posts its authorisations. It must be the app
+      # container and not a file write: `apply-authorisations.json` is
+      # dashboard-owned, the server caches it, and a second writer would drop the
+      # operator's own decisions without saying so. Compose's default network
+      # resolves `seeker` to the app service.
+      SEEKER_API: http://seeker:8082
+      # The credential for that call. Same value as the app service reads, from
+      # the same .env. Without it the POST is refused and no application is sent
+      # — deliberately: a run that cannot record an authorisation must not act on
+      # one.
+      SEEKER_SERVICE_TOKEN: ${SEEKER_SERVICE_TOKEN:-}
+      # Which mailbox belongs to which person.
+      #
+      # These reached the container through nothing at all until 26 August
+      # 2026, so `mailAccountFor` fell through to its own default -- and its
+      # default was the operator's mailbox, for every profile on the disk.
+      # A stranger who registered got signals written into their dashboard
+      # from mail addressed to somebody else. pipeline/src/mail-account.ts
+      # records the measurement and now refuses rather than guessing.
+      #
+      # HIMALAYA_ACCOUNT_<SLUG> names one person's account. HIMALAYA_ACCOUNT
+      # still names a shared one, and now covers only the slugs listed in
+      # HIMALAYA_ACCOUNT_PROFILES -- naming them is the act of saying whose
+      # mailbox it is. Absent means that profile is not scanned, said out loud
+      # in the run log, because a mailbox nobody reads and a mailbox with no
+      # replies in it look identical from a dashboard.
+      HIMALAYA_ACCOUNT: ${HIMALAYA_ACCOUNT:-}
+      HIMALAYA_ACCOUNT_PROFILES: ${HIMALAYA_ACCOUNT_PROFILES:-}
+      HIMALAYA_ACCOUNT_DANNY: ${HIMALAYA_ACCOUNT_DANNY:-}
+    # Chromium needs more than Docker's default 64 MB of shared memory or it
+    # crashes part-way through a page load, which surfaces as a scrape that
+    # returns half a board rather than as an error.
+    shm_size: "1gb"
+    ports:
+      # Only reachable through an SSH tunnel, and only while a `run
+      # --service-ports` invocation is up. This exists for one command —
+      # scripts/seek-login-pi.sh, the one-time sign-in that needs a screen. The
+      # 127.0.0.1 prefix is the whole security property: without it this is an
+      # unauthenticated VNC on the LAN, pointed at a browser logging into a real
+      # account.
+      - "127.0.0.1:5900:5900"
+    networks:
+      - default
+      # The router's own network, for the reason given on the app service: it
+      # publishes on loopback only, so joining by name is the only way in. Named
+      # here as well because the steps that use it now run in this container.
+      - omniroute
+
+  # Cache. Holds nothing that matters and can be deleted at any time.
+  #
+  # Behind the `cache` compose profile, so `docker compose up -d` does not start
+  # it and the stack works exactly as it did without it. That is not caution for
+  # its own sake — it is the property that makes this safe to add: with no
+  # REDIS_URL the app uses an in-process cache, and with a REDIS_URL pointing at
+  # nothing it falls back to the same in-process cache after one connection
+  # timeout. There is no configuration in which losing this breaks anything.
+  #
+  #   docker compose --profile cache up -d redis
+  #
+  # ## What it is actually for, measured
+  #
+  # Reading and parsing 1340 evaluations costs about 334ms on a workstation SSD;
+  # the whole board is roughly 800ms of server work. Caching the parse takes the
+  # warm board to about 45ms. On this Pi the same files come off an SD card, so
+  # the saving should be larger — that has not been measured and should be.
+  #
+  # It is deliberately NOT a session store. docs/multi-user.md records why
+  # sessions are signed rather than stored: there is no session table to grow,
+  # leak, or lose on restart, and `passwordChangedAt` inside the signature is
+  # what makes a password change sign out every other device with no store at
+  # all. Putting sessions here would reverse that for nothing.
+  # How somebody who is not on the tailnet reaches this.
+  #
+  # Off by default, behind the `public` profile. `docker compose up -d` does not
+  # start it, and an install that never starts it is exactly what it was before.
+  #
+  #   docker compose --profile public up -d cloudflared
+  #
+  # ## Why this exists, and why it is uncomfortable
+  #
+  # Nobody is going to clone a repository and run it in a terminal, and a port
+  # reachable only over Tailscale means installing an app and accepting an invite
+  # before you see anything — a smaller version of the same problem.
+  #
+  # `docs/multi-user.md` argues that binding to the Tailscale address is the
+  # stronger position and leaves it as the operator's call. **This is that call
+  # being made the other way, deliberately**, because the alternative is a tool
+  # nobody can use. Worth being honest that it is a real increase in exposure
+  # rather than dressing it up as neutral.
+  #
+  # What makes it defensible rather than reckless:
+  #
+  #   - There is a login now, sessions are signed, and `throttle.ts` rate-limits
+  #     sign-in. None of that existed a week ago.
+  #   - **Put Cloudflare Access in front of the hostname.** Email one-time PIN
+  #     costs nothing and means a stranger never reaches the app at all. It is
+  #     the difference between one lock and two, and the inner one has had no
+  #     adversarial exposure whatsoever.
+  #   - No port is opened and no public IP is exposed: the tunnel dials out.
+  #   - An install with no accounts serves the first-run page and needs a code
+  #     printed to this container's log, so an exposed empty install cannot be
+  #     claimed by whoever finds it first.
+  #
+  # ## No token, deliberately
+  #
+  # A dashboard-created tunnel hands you a token to paste into a file. This one
+  # is locally managed: `cloudflared tunnel login` wrote a certificate, `tunnel
+  # create` wrote credentials beside it, and both stay on the Pi in
+  # /home/pi/.cloudflared, mounted read-only below. Nothing is copied through
+  # a clipboard, an environment variable or this file, which is the same
+  # position `apply-accounts.json` and the Gmail refresh tokens take.
+  #
+  # `config.yml` lives beside the credentials and names the ingress:
+  # seeker.example.com to http://seeker:8082 over the compose network,
+  # and http_status:404 for anything else, so the tunnel refuses to be a general
+  # proxy into the network.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.7.0
+    container_name: seeker-cloudflared
+    restart: unless-stopped
+    profiles: ["public"]
+    # `--no-autoupdate` because an image that silently replaces its own binary is
+    # an image that stops being the thing that was tested.
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - /home/pi/.cloudflared:/etc/cloudflared:ro
+    depends_on:
+      - seeker
+    networks:
+      - default
+
+  # The second store, and NOTHING READS FROM IT YET.
+  #
+  # `docs/storage.md` records the decision (PostgreSQL, 20 August 2026) and the
+  # sequence. This is step 4's container: dual-read and compare for a week,
+  # serving the filesystem's answer and logging every disagreement, before
+  # anything writes to both. Writing to both first corrupts the new store while
+  # the old one still looks fine, and the comparison that would have caught it
+  # never runs.
+  #
+  # Behind the `store` compose profile, exactly like redis above and for the same
+  # reason: `docker compose up -d` does not start it, and with no
+  # SEEKER_STORE_URL the app and the pipeline behave precisely as they did
+  # before. Deleting this container loses nothing, because everything in it is a
+  # projection of files that are still the source of truth.
+  #
+  #   docker compose --profile store up -d postgres
+  #   SEEKER_STORE_URL=postgres://seeker:seeker@localhost:5433/seeker \
+  #     npm --prefix server run dual-read -- --profile danny
+  #
+  # ## What may go in it
+  #
+  # Only the regenerable set: evaluations, raw ads, the queue, liveness,
+  # applyability. `docs/storage.md` lists what must never move — USER.md, the
+  # submission ledger, the operator-owned files, the rendered PDFs — and that
+  # list is not negotiable from a compose file.
+  #
+  # The credentials are deliberately trivial and deliberately not a secret. This
+  # holds nothing that is not already on the disk beside it in plain JSON, it is
+  # bound to loopback, and inventing a secret for it would suggest there is
+  # something in here worth protecting that is not protected already.
+  postgres:
+    image: postgres:16-alpine
+    container_name: seeker-postgres
+    restart: unless-stopped
+    profiles: ["store"]
+    environment:
+      POSTGRES_USER: seeker
+      POSTGRES_PASSWORD: seeker
+      POSTGRES_DB: seeker
+    ports:
+      # 5433, not 5432. The Pi already runs somebody else's Postgres and this
+      # must not collide with it. Bound to loopback: reachable from the app over
+      # the compose network by name, and from the host only through this port.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - seeker-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seeker -d seeker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - default
+
+  redis:
+    image: redis:7-alpine
+    container_name: seeker-redis
+    restart: unless-stopped
+    profiles: ["cache"]
+    # No ports. Reachable by name from the app on the compose network, and from
+    # nowhere else — a cache with no auth on a LAN-bound port is an open door for
+    # no benefit.
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --save ""
+      --appendonly no
+    # Persistence off on purpose. Everything in here is derived from files on
+    # disk and is keyed on a fingerprint of those files, so a restart with an
+    # empty cache costs one slow board load. Writing it to the SD card would cost
+    # write cycles to save that.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - default
+
+networks:
+  # Created out of band (`docker network create seeker-host`) so no project owns it
+  # and no `compose down` removes it.
+  seeker-host:
+    external: true
+  # The model router's own compose network, joined rather than recreated. Named
+  # externally for the same reason: it belongs to that project, and this one
+  # only borrows a route to it.
+  omniroute:
+    external: true
+    name: omniroute_default
+
+volumes:
+  # Step 4's projection of the regenerable artefacts. Disposable by design:
+  # everything in it is rebuilt from the files that are still the source of
+  # truth, so losing this volume costs a re-import and never a record.
+  seeker-pgdata:

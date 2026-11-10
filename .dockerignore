@@ -1,0 +1,49 @@
+# Host node_modules are built for the developer's machine, not the Pi's arm64
+# Linux. Copying them in would overwrite the ones `npm ci` just installed with
+# binaries that cannot run, and the failure surfaces at container start rather
+# than at build time.
+**/node_modules
+
+# Built in the image by the dashboard-build stage. A stale local dist copied in
+# would silently ship yesterday's UI.
+**/dist
+*.tsbuildinfo
+
+# Pipeline output is a bind mount, never baked into the image. See the volume
+# comment in docker-compose.yml.
+sync/
+
+.git/
+.github/
+.claude/
+.playwright-mcp/
+*.log
+.DS_Store
+.env
+.env.*
+
+# Accounts and the cookie-signing key. NEVER baked into an image.
+#
+# `COPY config/ ./config/` would otherwise pick them up on any host that has
+# them -- which is every host running this, because the Pi builds from the same
+# project directory the settings page writes into. An image layer holding scrypt
+# password hashes and the session secret travels wherever the image does and
+# outlives any decision to rotate them. CLAUDE.md's rule is that no password or
+# key is ever baked into an image; this is what enforces it for these two.
+#
+# Both are bind-mounted at runtime through ./config, so excluding them here costs
+# nothing: the host copy is the only copy and it is the one the app reads.
+config/users.json
+config/session-secret
+# And every backup of them. The patterns above are exact, so a
+# `users.json.bak-20260824` sitting beside it was still in the build context --
+# a backup of the accounts file is the same credential as the accounts file.
+#
+# It also breaks the build outright on the legacy builder, which cannot read a
+# root-owned 0600 file while assembling the context and stops with
+# `no permission to read from`. Buildkit tolerates it, so this only appears when
+# something forces the other builder -- which is how it was found.
+config/users.json.*
+config/session-secret.*
+config/*.bak
+config/*.bak-*

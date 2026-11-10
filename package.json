@@ -1,0 +1,17 @@
+{
+  "name": "seeker",
+  "private": true,
+  "description": "Proxies to the pipeline's scripts, so the commands .claude/settings.json allows work from the repository root -- the working directory an unattended `claude -p` uses. Until 24 September 2026 there was no root package.json, so every allowed `npm run write-*` failed here and the model's batch was held for approval and never landed.",
+  "scripts": {
+    "write-evaluations": "npm --prefix pipeline run --silent write-evaluations --",
+    "write-cover-letters": "npm --prefix pipeline run --silent write-cover-letters --",
+    "validate": "npm --prefix pipeline run --silent validate --",
+    "readiness": "npm --prefix pipeline run --silent readiness --",
+    "placement": "npm --prefix pipeline run --silent placement --",
+    "work-list": "npm --prefix pipeline run --silent work-list --",
+    "special-request": "npm --prefix pipeline run --silent special-request --",
+    "pull-applications": "node scripts/pull-applications.mjs",
+    "typecheck": "npm --prefix server run --silent build && npm --prefix pipeline run --silent typecheck && npm --prefix dashboard run --silent typecheck",
+    "test": "node server/test/run-unit.mjs && node pipeline/test/run-unit.mjs && npm --prefix dashboard test"
+  }
+}

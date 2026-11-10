@@ -1,0 +1,20 @@
+# When older scored roles are checked for closure.
+#
+# 03:30, in the quiet window: the 22:00 apply cycle ends around midnight, the
+# mailbox is read at 07:15, and the morning run starts after that. Randomised
+# by up to ten minutes, as the board-walking timers are, because this loads job
+# board pages and a fixed time is a signature in somebody else's request log.
+# Persistent, so a night the Pi was off runs once on the next boot.
+
+[Unit]
+Description=Check older Seeker roles for closed ads each night
+Documentation=file:/home/pi/seeker/CLAUDE.md
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=600
+Persistent=true
+Unit=seeker-recheck.service
+
+[Install]
+WantedBy=timers.target

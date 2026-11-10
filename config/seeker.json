@@ -1,0 +1,9 @@
+{
+  "tailorThreshold": 60,
+  "coverLetterThreshold": 60,
+  "contacts": {
+    "provider": "none",
+    "smtpProbe": false,
+    "maxPatternCandidates": 6
+  }
+}

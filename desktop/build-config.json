@@ -1,0 +1,62 @@
+{
+  "appId": "com.example.seeker",
+  "productName": "Seeker",
+  "files": [
+    "dist/**",
+    "static/**",
+    "package.json"
+  ],
+  "directories": {
+    "output": "release"
+  },
+  "win": {
+    "target": [
+      "nsis"
+    ],
+    "artifactName": "Seeker-Setup-${version}.${ext}",
+    "signtoolOptions": {
+      "signingHashAlgorithms": [
+        "sha256"
+      ]
+    }
+  },
+  "mac": {
+    "target": [
+      "dmg",
+      "zip"
+    ],
+    "category": "public.app-category.productivity",
+    "artifactName": "Seeker-${version}-${arch}.${ext}",
+    "hardenedRuntime": true,
+    "gatekeeperAssess": false,
+    "entitlements": "build/entitlements.mac.plist",
+    "entitlementsInherit": "build/entitlements.mac.plist"
+  },
+  "linux": {
+    "target": [
+      "AppImage"
+    ],
+    "category": "Utility",
+    "artifactName": "Seeker-${version}.${ext}"
+  },
+  "asar": true,
+  "asarUnpack": [
+    "node_modules/playwright/**",
+    "node_modules/playwright-core/**",
+    "dist/steps/**"
+  ],
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "perMachine": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Seeker",
+    "menuCategory": false,
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false
+  },
+  "dmg": {
+    "sign": false
+  }
+}

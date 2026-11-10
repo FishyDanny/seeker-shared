@@ -1,0 +1,147 @@
+@import "@fontsource-variable/public-sans/wght.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Light only, said to the browser too.
+ *
+ * Dark variables used to be declared here for prefers-color-scheme: dark,
+ * and nothing in the app read them: every component names `slate` and
+ * `white` directly. What the declaration did do was set `color-scheme: dark`,
+ * so a dark-mode machine drew native selects, date pickers and scrollbars
+ * dark on a light page. One scheme, declared, until a dark one is designed.
+ */
+:root {
+  color-scheme: light;
+  /* The colours the browser draws with, taken from the ramps in tailwind.config.js. */
+  --seeker-focus: 255 205 60;
+  --seeker-focus-ink: 12 23 22;
+  --seeker-accent: 11 110 104;
+  --seeker-ground: 242 245 244;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  /* The sticky table header and the role page's sticky title must not cover a focused field. */
+  scroll-padding-top: 6rem;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+  font-feature-settings: "tnum" 0;
+  caret-color: rgb(var(--seeker-accent));
+}
+
+::selection {
+  background: rgb(var(--seeker-focus) / 0.55);
+  color: rgb(var(--seeker-focus-ink));
+}
+
+/*
+ * Focus: the public-service focus block.
+ *
+ * A wattle-yellow ring outside a dark one. The dark ring is what meets 3:1
+ * against white (yellow alone is 1.4:1); the yellow is what meets it against
+ * the ink rail. One rule, every interactive element (WCAG 2.4.7, 2.4.11).
+ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid rgb(var(--seeker-focus));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgb(var(--seeker-focus-ink));
+}
+
+/*
+ * Inside a container that clips (a segmented control, the task list), the
+ * ring is drawn inside the control instead, or the clip cuts it off.
+ */
+.focus-inset:focus-visible {
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 2px rgb(var(--seeker-focus-ink));
+}
+
+/* A focused text link becomes a yellow block with a dark underline, the way the services do it. */
+a:not([class*="rounded"]):focus-visible {
+  outline: none;
+  box-shadow: none;
+  background: rgb(var(--seeker-focus));
+  color: rgb(var(--seeker-focus-ink));
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Numbers line up in tables and figures. */
+.tabular-nums,
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The disclosure marker is drawn by the component, not the browser. */
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Scrollbars in the ramp, thin, on the surfaces that scroll inside the page. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #879593 transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #879593;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #5a6967;
+  opacity: 1;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: rgb(var(--seeker-accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

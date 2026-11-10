@@ -1,0 +1,24 @@
+# The evening email: today's todos, tomorrow's dates and new replies.
+#
+# Install as a user unit, beside the others (deploy/install-timers.sh). It runs
+# in the `seeker` service rather than `pipeline`, because the digest reads and
+# writes config/users.json -- the opt-in, the address, the reply high-water
+# mark and the date the evening email last went out -- and that file is
+# read-only in the pipeline service by design.
+#
+# No dependency on Docker's system unit: a user manager cannot see system units, and the
+# start would be refused (pipeline/test/deploy-units.test.ts holds the rule).
+# Docker being down is a failure this run reports itself.
+
+[Unit]
+Description=Seeker — the evening email of todos and replies
+Documentation=file:/home/pi/seeker/CLAUDE.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/seeker
+ExecStart=/usr/bin/docker compose exec -T seeker npm run --silent digest -- --evening --send
+TimeoutStartSec=15m
+
+[Install]
+WantedBy=default.target

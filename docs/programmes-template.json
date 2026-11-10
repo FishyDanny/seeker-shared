@@ -1,0 +1,52 @@
+{
+  "programmes": [
+    {
+      "employer": "Taylor Fry",
+      "programme": "Graduate program (actuarial)",
+      "url": "https://www.taylorfry.com.au/graduate-program/",
+      "note": "URL from research notes, not checked"
+    },
+    {
+      "employer": "QBE",
+      "programme": "Graduate program",
+      "url": "https://www.qbe.com/au/careers/graduate/the-program",
+      "note": "URL from research notes, not checked"
+    },
+    {
+      "employer": "CommBank",
+      "programme": "Cyber and Technology Associate programs",
+      "url": "https://www.commbank.com.au/about-us/careers/graduate-intern-programs/cyber.html",
+      "note": "URL from research notes, not checked"
+    },
+    {
+      "employer": "Australian Signals Directorate",
+      "programme": "Graduate program",
+      "url": "https://asd.gov.au/careers/im-starting-my-career",
+      "note": "URL from research notes, not checked"
+    },
+    {
+      "employer": "Australian Public Service",
+      "programme": "Australian Government Graduate Program, Data Stream",
+      "url": "https://www.dewr.gov.au/node/10928",
+      "note": "URL from research notes, not checked"
+    },
+    {
+      "employer": "Services Australia",
+      "programme": "National Graduate Program, Data stream",
+      "url": "https://www.servicesaustralia.gov.au/data-stream-national-graduate-program",
+      "note": "URL from research notes, not checked"
+    },
+    {
+      "employer": "Department of Health",
+      "programme": "Graduate program",
+      "url": "https://www.health.gov.au/our-work/graduate-program/how-to-apply-for-our-graduate-program",
+      "note": "URL from research notes, not checked"
+    },
+    {
+      "employer": "Alinta Energy",
+      "programme": "Graduate program (off-cycle)",
+      "url": "https://www.alintaenergy.com.au/about-us/careers/graduate-program",
+      "note": "URL from research notes, not checked"
+    }
+  ]
+}

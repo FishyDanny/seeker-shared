@@ -1,0 +1,49 @@
+# Skill-score the applyable ads, then apply — on the Pi, with the Pi's own Claude.
+#
+# Separate from seeker-daily.service rather than folded into it, for one
+# mechanical reason: that unit's work happens inside the pipeline container, and
+# this needs Claude Code, which is installed and signed in on the HOST. A
+# container cannot reach it.
+#
+# It runs AFTER the nightly, so it scores what the nightly has just scraped and
+# marked applyable. The nightly's own deterministic scoring stays exactly as it
+# is: it is the floor under this, and it still writes a scored board on a morning
+# when the model is unreachable. What this adds is the judgement the autopilot
+# will actually act on.
+#
+# Install:
+#   sudo cp deploy/seeker-skill-apply.* /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now seeker-skill-apply.timer
+
+[Unit]
+Description=Seeker — skill-score the applyable ads and apply
+Documentation=file:/home/pi/seeker/docs/auto-apply.md
+After=seeker-daily.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/seeker
+
+# As the login user, not root. Claude Code's credential lives in /home/pi/.claude.json
+# and the workspace trust that makes its permission rules apply is keyed to that
+# home directory; run as root and every allow entry is ignored and the run stalls
+# on the first Bash step with nothing on screen saying why.
+Environment=HOME=/home/pi
+
+# systemd's default PATH is /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin,
+# and Claude Code installs to ~/.local/bin — which is on danny's login PATH and
+# on no service's. Without this the unit reaches the scoring step, cannot find
+# `claude`, and carries on to apply nothing, which is indistinguishable from a
+# morning where nothing cleared the bar. The script refuses outright now rather
+# than continuing, but the unit should not put it in that position.
+Environment=PATH=/home/pi/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/bin
+
+# Long by design. Scoring a morning's applyable ads is model work over a slow
+# link, and the script bounds its own wait at two hours before moving on.
+TimeoutStartSec=4h
+
+ExecStart=/bin/sh /home/pi/seeker/scripts/pi-skill-apply.sh
+
+[Install]
+WantedBy=default.target

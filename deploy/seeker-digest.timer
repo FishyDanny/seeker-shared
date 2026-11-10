@@ -1,0 +1,24 @@
+# When the evening email goes out.
+#
+# 18:00, after the 17:15 mail scan has finished (it takes six to ten minutes),
+# so the replies in it are the day's. Danny asked on 20 October 2026 for one
+# email at the end of the day: what needs him today and what is in the diary
+# tomorrow, with what employers wrote.
+#
+# No RandomizedDelaySec: it reads the person's own record and writes to them;
+# there is nobody to look like a robot to, and a predictable time is the point.
+#
+# Persistent, so an email missed while the Pi was off goes out once on the next
+# boot. `last_evening` in config/users.json stops a second one the same day.
+
+[Unit]
+Description=Send the Seeker evening email at 6pm
+Documentation=file:/home/pi/seeker/CLAUDE.md
+
+[Timer]
+OnCalendar=*-*-* 18:00
+Persistent=true
+Unit=seeker-digest.service
+
+[Install]
+WantedBy=timers.target

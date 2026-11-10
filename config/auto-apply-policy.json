@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "_readme": [
+    "The standing instruction that lets an unattended run authorise an application.",
+    "Every field here can only ever STOP an application. There is no setting that",
+    "causes one to be sent which would not otherwise have been.",
+    "",
+    "enabled is only half of it. A profile also carries a `consent` record, written",
+    "when somebody read what automatic applying means and agreed to it, and nothing",
+    "is sent without one -- `enabled: true` with no consent sends nothing and says",
+    "so. Absent means no. Withdrawing sets `withdrawn_at` and turns `enabled` off in",
+    "the same write, so the two can never disagree in the direction that reads as on.",
+    "",
+    "Do not write a consent record by hand. It is a claim that a particular person",
+    "read a particular paragraph on a particular day, and the only thing that can",
+    "honestly make it is that person pressing the button. See",
+    "pipeline/src/apply/consent.ts.",
+    "",
+    "enabled: false means nothing is ever sent, however the pipeline is invoked.",
+    "Turn it on deliberately, and only after a --autopilot --dry-run reads right.",
+    "",
+    "A policy will not authorise a form that left any question unanswered. It cannot",
+    "supply a one-off answer and it cannot defer one to you: supplying would be the",
+    "system composing a claim, deferring hands over to nobody. That is stricter than",
+    "what you are allowed to do yourself in the dashboard, and it is the reason this",
+    "is safe to leave running. See pipeline/src/apply/policy.ts.",
+    "",
+    "See also docs/auto-apply.md, section 'Autonomy'.",
+    "",
+    "This file is keyed by profile and each entry stands alone. A host may hold",
+    "more than one person's applications; nothing is shared between them, and",
+    "each needs its own SEEK session and its own mailbox account."
+  ],
+  "profiles": {
+    "danny": {
+      "enabled": false,
+      "boards": [
+        "seek"
+      ],
+      "dailyCap": 5,
+      "maxFormReadsPerRun": 15,
+      "perBoardDailyCap": {
+        "seek": 5
+      },
+      "minScore": 70,
+      "duplicateCooldownDays": 180,
+      "employerBlocklist": [],
+      "maxYearsGateBeyondRecord": 3,
+      "forcedChoice": "skip",
+      "delay": {
+        "betweenApplicationsSeconds": {
+          "min": 240,
+          "max": 1500
+        },
+        "betweenFieldsMs": {
+          "min": 350,
+          "max": 1600
+        },
+        "afterScreenLoadMs": {
+          "min": 900,
+          "max": 3200
+        }
+      }
+    }
+  }
+}

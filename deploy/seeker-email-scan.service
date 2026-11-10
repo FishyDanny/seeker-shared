@@ -1,0 +1,42 @@
+# Read the job-search mailbox and record what employers have said.
+#
+# Install:
+#   sudo cp deploy/seeker-email-scan.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now seeker-email-scan.timer
+#
+# Check:
+#   systemctl list-timers seeker-email-scan.timer
+#   journalctl -u seeker-email-scan.service -n 50
+#
+# Deliberately separate from seeker-daily.service, which is a much larger
+# commitment: that one scrapes four boards, walks apply wizards, and can send
+# applications. This one reads mail. It sends nothing, touches no board, and
+# needs no SEEK session, so there is no reason for the answer to "has anyone
+# replied?" to wait on a decision about unattended applying.
+#
+# It writes sync/<slug>/email-signals.json and nothing else. Statuses stay the
+# operator's: a signal proposes one and the dashboard is where it is confirmed.
+
+[Unit]
+Description=Seeker mailbox scan for application replies
+Documentation=file:/home/pi/seeker/docs/email-signals.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/seeker
+ExecStart=/usr/bin/docker compose run --rm pipeline sh /app/scripts/pi-email-scan.sh
+
+# Generous but bounded. A scan of a five-day window takes about two minutes; the
+# cost is dominated by one network round trip per message that survives the
+# deterministic pre-filter. A ceiling well above that catches a hung IMAP
+# connection without letting a stuck container sit there until somebody notices.
+TimeoutStartSec=30m
+
+# No Restart. Unlike the daily run there is nothing here worth retrying an hour
+# later: the next scheduled scan regenerates the whole file from the same
+# mailbox, so a failed run costs a few hours of latency on a reply and nothing
+# else. Retrying would only add container starts to whatever is already broken.
+
+[Install]
+WantedBy=default.target

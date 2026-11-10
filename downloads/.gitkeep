@@ -1,0 +1,6 @@
+Built desktop installers go here, on the host.
+
+Nothing in the repository writes to this directory and nothing commits its
+contents: an installer is build output and about 109 MB of it. The download
+page lists whatever is actually here, so publishing a build is copying one file
+in and taking one down is deleting it.

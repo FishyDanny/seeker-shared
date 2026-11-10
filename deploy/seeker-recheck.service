@@ -1,0 +1,27 @@
+# Check whether older scored roles are still advertised (recheck-closed.ts).
+#
+# Install with the others: bash deploy/install-timers.sh --apply
+#
+# Check:
+#   systemctl --user list-timers seeker-recheck.timer
+#   journalctl --user -u seeker-recheck.service -n 50
+#
+# Separate from seeker-daily.service, which already runs close to its own
+# four-hour limit. This loads ad pages and writes scored-liveness.json; it sends
+# nothing, writes no status and needs no SEEK session.
+
+[Unit]
+Description=Seeker — check whether older scored roles are still advertised
+Documentation=file:/home/pi/seeker/CLAUDE.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/seeker
+ExecStart=/usr/bin/docker compose run --rm pipeline sh /app/scripts/pi-recheck-closed.sh
+
+# Each profile is given 25 minutes by the script (RECHECK_MAX_MINUTES) and
+# stops on its own, saving what it learned. The ceiling is for a hung browser.
+TimeoutStartSec=1h
+
+[Install]
+WantedBy=default.target

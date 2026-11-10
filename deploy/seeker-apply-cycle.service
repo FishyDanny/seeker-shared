@@ -1,0 +1,17 @@
+[Unit]
+Description=Seeker — daytime apply cycle: session, closed ads, missing letters, autopilot
+Documentation=file:/home/pi/seeker/docs/auto-apply.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/seeker
+Environment=HOME=/home/pi
+Environment=PATH=/home/pi/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/bin
+# Shorter than the gap between firings, so a hung browser never overlaps the
+# next cycle. The autopilot's lock catches an overlap anyway; this is the
+# ceiling, not the guard.
+TimeoutStartSec=2h
+ExecStart=/bin/sh /home/pi/seeker/scripts/pi-apply-cycle.sh
+
+[Install]
+WantedBy=default.target

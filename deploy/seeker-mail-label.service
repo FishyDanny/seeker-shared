@@ -1,0 +1,31 @@
+# Label new mail in the job mailbox: step 9d, pipeline/src/mail-label.ts.
+#
+# Install (user scope, like every Seeker unit):
+#   bash deploy/install-timers.sh --apply
+#
+# Check:
+#   systemctl --user list-timers seeker-mail-label.timer
+#   journalctl --user -u seeker-mail-label.service -n 50
+#
+# It writes to the mailbox in exactly two ways -- an IMAP copy into one of the
+# seven coloured label folders, and a star -- and records what it decided in
+# sync/<slug>/mail-labels.json. It writes no status. mail-labels.ts holds the
+# argument for why those two writes are all.
+
+[Unit]
+Description=Seeker — label and star new mail in the job mailbox
+Documentation=file:/home/pi/seeker/docs/plans/2026-10-17-mail-labels-design.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/pi/seeker
+ExecStart=/usr/bin/docker compose run --rm -T pipeline sh /app/scripts/pi-mail-label.sh
+
+# A run lists two days of mail and asks the model about a dozen messages at
+# most; when something urgent lands it also runs step 9 and 9c, which take a
+# few minutes. Twelve minutes is generous for that and still ends before the
+# next timer, so a hung IMAP connection cannot pile containers up.
+TimeoutStartSec=12m
+
+[Install]
+WantedBy=default.target
